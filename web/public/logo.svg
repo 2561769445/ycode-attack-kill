@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0c20"/>
+      <stop offset="1" stop-color="#1e1442"/>
+    </linearGradient>
+    <mask id="crescent">
+      <circle cx="560" cy="380" r="200" fill="white"/>
+      <circle cx="644" cy="292" r="172" fill="black"/>
+    </mask>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#bg)"/>
+  <g fill="#ebeffb" opacity="0.85">
+    <circle cx="255" cy="235" r="3"/>
+    <circle cx="308" cy="570" r="4"/>
+    <circle cx="162" cy="391" r="2.5"/>
+    <circle cx="899" cy="222" r="2.5"/>
+    <circle cx="833" cy="612" r="3"/>
+    <circle cx="434" cy="86" r="2.5"/>
+  </g>
+  <circle cx="560" cy="380" r="200" fill="#f7e9b2" filter="url(#glow)" mask="url(#crescent)"/>
+  <text x="540" y="880" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-weight="700" font-size="190" fill="#ffffff">月落</text>
+  <text x="540" y="962" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="50" fill="#969ec4" letter-spacing="12">AUTONOMOUS PENTEST</text>
+</svg>
