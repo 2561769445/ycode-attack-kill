@@ -1,10 +1,12 @@
 <div align="center">
 
-# 月落 · YUELuo
+# 月落 · YUELuo（ARTEX 月落二开版）
 
 **AI 自主渗透测试平台 — 打点绕防 / 内网纵深 / Windows 域攻击 / 报告自动化增强版**
 
-基于 [ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）二次开发。
+本项目是 [ARTEX](https://github.com/RuoJi6/ARTEX) 0.3.23 的**月落二开版**（Fork 二次开发）：
+在上游多 agent 自主渗透框架之上，新增打点绕防、内网纵深一条龙、Windows 域攻击与
+报告自动化四大能力，并完成品牌重塑（月落 YUELuo）与两层认证安全加固。
 Go 后端 + Next.js 前端，编译为**单文件二进制**（前端内嵌），一条命令完成部署。
 
 </div>
