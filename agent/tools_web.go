@@ -191,7 +191,7 @@ func (t *ToolSet) dirProbe() actool.CoreTool {
 					if err != nil {
 						return
 					}
-					req.Header.Set("User-Agent", "YCode-recon/0.3")
+					req.Header.Set("User-Agent", "Moonfall-recon/1.0")
 					req.Header.Set("Accept", "*/*")
 					resp, err := client.Do(req)
 					if err != nil {

@@ -165,7 +165,7 @@ func (t *ToolSet) ssrfProbe() actool.CoreTool {
 						return 0, 0, "", 0, err
 					}
 				}
-				req.Header.Set("User-Agent", "YCode-recon/0.3")
+				req.Header.Set("User-Agent", "Moonfall-recon/1.0")
 				for _, line := range strings.Split(p.Headers, "\n") {
 					if k, v, ok := strings.Cut(line, ":"); ok {
 						req.Header.Set(strings.TrimSpace(k), strings.TrimSpace(v))
