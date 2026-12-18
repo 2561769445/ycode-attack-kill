@@ -287,7 +287,11 @@ func (s *Server) buildCustomTool(t *db.Tool) actool.CoreTool {
 	return actool.Build(actool.Spec{
 		Name: key, Description: t.Description, Schema: schema,
 		Permissions: func(context.Context, json.RawMessage, permission.Context) permission.Decision {
-			return permission.Allowed()
+			if kind == "http" {
+				return permission.Allowed()
+			}
+			// command/script 等价于任意 shell/Python 执行，与 MCP 工具一致走人工确认层。
+			return permission.AskUser("执行自定义工具 " + key + "?")
 		},
 		Run: run,
 	})

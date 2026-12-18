@@ -1995,9 +1995,11 @@ func (s *Server) pgListModels(w http.ResponseWriter, r *http.Request) {
 	}
 	// Resolve API key: form input > profile stored key.
 	apiKey := strings.TrimSpace(req.APIKey)
+	fromProfile := false
 	if apiKey == "" && req.ProfileID != nil {
 		if p, err := s.m.pg.ProfileByID(*req.ProfileID); err == nil && p != nil {
 			apiKey = p.APIKey
+			fromProfile = true
 		}
 	}
 	if apiKey == "" {
@@ -2005,6 +2007,13 @@ func (s *Server) pgListModels(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 密钥来自已存 profile 时，禁止把该密钥发往与 profile 不一致的任意端点（防密钥外送）
+	if fromProfile && strings.TrimSpace(req.BaseURL) != "" {
+		if p, err := s.m.pg.ProfileByID(*req.ProfileID); err == nil && p != nil && strings.TrimRight(strings.TrimSpace(req.BaseURL), "/") != strings.TrimRight(strings.TrimSpace(p.BaseURL), "/") {
+			writeJSON(w, 200, map[string]any{"ok": false, "error": "base_url 与所选 profile 不一致：为防密钥外送，请直接填写 API Key 或使用匹配 profile 的端点"})
+			return
+		}
+	}
 	baseURL := strings.TrimRight(strings.TrimSpace(req.BaseURL), "/")
 	provider := strings.TrimSpace(req.Provider)
 

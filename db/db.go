@@ -122,6 +122,14 @@ func ensureDatabase(dsn string) error {
 	var exists bool
 	_ = admin.QueryRow(`SELECT true FROM pg_database WHERE datname=$1`, dbName).Scan(&exists)
 	if !exists {
+		okName := len(dbName) > 0 && len(dbName) <= 63
+		for i := 0; i < len(dbName) && okName; i++ {
+			ch := dbName[i]
+			okName = ch == '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
+		}
+		if !okName {
+			return fmt.Errorf("create database %q: 非法库名（仅限字母数字下划线，≤63）", dbName)
+		}
 		if _, err := admin.Exec(`CREATE DATABASE "` + dbName + `"`); err != nil {
 			return fmt.Errorf("create database %q: %w", dbName, err)
 		}

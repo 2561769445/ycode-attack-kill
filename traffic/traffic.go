@@ -670,7 +670,7 @@ func requestHeaderLines(req *mproxy.Request) string {
 func sanitize(s string) string {
 	r := strings.NewReplacer("/", "_", "\\", "_", ":", "_", "?", "_", "*", "_", "\"", "_", "<", "_", ">", "_", "|", "_")
 	out := r.Replace(s)
-	if out == "" || out == "_" {
+	if out == "" || out == "_" || out == "." || out == ".." {
 		return "root"
 	}
 	if len(out) > 120 {

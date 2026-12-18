@@ -163,18 +163,29 @@ func FindingsCSV(fs []*db.DBFinding) []byte {
 		}
 		_ = w.Write([]string{
 			id,
-			findingTitle(f),
-			f.VulnClass,
+			csvSafe(findingTitle(f)),
+			csvSafe(f.VulnClass),
 			nz(f.Severity, "info"),
 			nz(f.Status, "pending"),
-			f.TaskDescription,
+			csvSafe(f.TaskDescription),
 			f.CreatedAt.Format("2006-01-02 15:04:05"),
-			strings.TrimSpace(f.Summary),
+			csvSafe(strings.TrimSpace(f.Summary)),
 			fmt.Sprint(len(f.TrafficBindings)), findingTrafficIDs(f),
 		})
 	}
 	w.Flush()
 	return buf.Bytes()
+}
+
+func csvSafe(s string) string {
+	if s == "" {
+		return s
+	}
+	switch s[0] {
+	case '=', '+', '-', '@', '\t':
+		return "'" + s
+	}
+	return s
 }
 
 func findingTrafficIDs(f *db.DBFinding) string {

@@ -298,7 +298,7 @@ func (s *Server) toolSpawnTask() actool.CoreTool {
 				pin = &id
 			} else if a.ParentRef != "" {
 				if pt, ok := s.m.Task(a.ParentRef); ok {
-					pin = pt.LLMProfileID
+					pin = pt.llmStateSnapshot().ProfileID
 				}
 			}
 			var llmIDs []int64

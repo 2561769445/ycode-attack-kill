@@ -208,6 +208,25 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 // POST /api/auth/change-password — changes the admin password. Requires a valid
 // token (this route is under /api/auth/* which requireAuth exempts, so the token
 // is validated here) AND the current password.
+// rotateJWTKey regenerates the signing key on disk and swaps the in-memory key.
+// Used after a password change so every outstanding JWT (including any that may
+// have leaked) stops validating immediately.
+func (s *Server) rotateJWTKey() error {
+	buf := make([]byte, 32)
+	for i := range buf {
+		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(keyChars))))
+		if err != nil {
+			return err
+		}
+		buf[i] = keyChars[n.Int64()]
+	}
+	if err := os.WriteFile(filepath.Join(s.jwtKeyDir, jwtKeyFilename), buf, 0600); err != nil {
+		return err
+	}
+	copy(s.jwtKey, buf)
+	return nil
+}
+
 func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 	pg := s.pg(w)
 	if pg == nil {
@@ -262,6 +281,10 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, "保存失败: "+err.Error())
 		return
 	}
+	// 改密成功即轮换签名密钥：旧 token（含可能已泄露的）立即全部失效，需重新登录。
+	if err := s.rotateJWTKey(); err != nil {
+		log.Printf("[auth] JWT 密钥轮换失败: %v", err)
+	}
 	loginLimiter.RecordSuccess(cip)
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
@@ -287,7 +310,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 月落品牌：新用户名 YUELuo，兼容 YCode 时期的 YCODE 与旧版 ARTEX（均大小写不敏感）。
-	if u := strings.ToUpper(req.Username); u != "YUELUO" && u != "YCODE" && u != "YUELuo" {
+	if u := strings.ToUpper(req.Username); u != "YUELUO" && u != "YCODE" {
 		loginLimiter.RecordFail(ip)
 		writeErr(w, 401, "用户名或密码错误")
 		return

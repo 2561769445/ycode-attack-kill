@@ -394,8 +394,14 @@ func (s *Server) pgSendConversationMessage(w http.ResponseWriter, r *http.Reques
 		Message     string           `json:"message"`
 		Attachments []chatAttachment `json:"attachments,omitempty"` // 方式1 上传的文件(路径相对会话工作目录)
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxConversationRequestBytes)
 	if err := decode(r, &req); err != nil {
-		writeErr(w, 400, err.Error())
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			writeErr(w, http.StatusRequestEntityTooLarge, "请求正文过大")
+		} else {
+			writeErr(w, 400, err.Error())
+		}
 		return
 	}
 	msg := strings.TrimSpace(req.Message)
@@ -860,6 +866,11 @@ func (s *Server) runTriggeredRun(item triggeredRun) {
 	}
 	busyKey := s.convBusyKey(c.ID)
 	s.chatMu.Lock()
+	if s.chatBusy[busyKey] {
+		s.chatMu.Unlock()
+		log.Printf("[trigger] conversation %d busy, skip this fire", c.ID)
+		return
+	}
 	s.chatBusy[busyKey] = true
 	s.chatMu.Unlock()
 	s.runConversationSync(c, msg, busyKey)
