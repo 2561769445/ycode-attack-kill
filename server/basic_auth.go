@@ -142,7 +142,7 @@ func (s *Server) requireBasicAuth(next http.Handler) http.Handler {
 		// 已在上面放行，不受影响。
 		ip := clientIP(r)
 		if gateLimiter.Blocked(ip) {
-			w.Header().Set("WWW-Authenticate", `Basic realm="ARTEX", charset="UTF-8"`)
+			w.Header().Set("WWW-Authenticate", `Basic realm="月落", charset="UTF-8"`)
 			writeErr(w, http.StatusUnauthorized, "请先完成 HTTP Basic Auth 验证")
 			return
 		}
@@ -150,14 +150,14 @@ func (s *Server) requireBasicAuth(next http.Handler) http.Handler {
 		if !ok {
 			// 未携带 Basic 凭据：这是浏览器首次访问的正常质询，不是爆破失败，
 			// 不计入限流（否则刷新几次页面就会把自己封掉）。
-			w.Header().Set("WWW-Authenticate", `Basic realm="ARTEX", charset="UTF-8"`)
+			w.Header().Set("WWW-Authenticate", `Basic realm="月落", charset="UTF-8"`)
 			writeErr(w, http.StatusUnauthorized, "请先完成 HTTP Basic Auth 验证")
 			return
 		}
 		if len(password) > maxPasswordBytes || username != cfg.Username ||
 			bcrypt.CompareHashAndPassword([]byte(cfg.PasswordHash), []byte(password)) != nil {
 			gateLimiter.RecordFail(ip)
-			w.Header().Set("WWW-Authenticate", `Basic realm="ARTEX", charset="UTF-8"`)
+			w.Header().Set("WWW-Authenticate", `Basic realm="月落", charset="UTF-8"`)
 			writeErr(w, http.StatusUnauthorized, "请先完成 HTTP Basic Auth 验证")
 			return
 		}

@@ -86,7 +86,7 @@ func loadOrCreateJWTKey(keyDir, dataDir string) ([]byte, error) {
 // signJWT issues a 7-day HS256 token for user ARTEX.
 func signJWT(key []byte) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   "ARTEX",
+		Subject:   "YUELuo",
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}).SignedString(key)
@@ -287,7 +287,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 月落品牌：新用户名 YUELuo，兼容 YCode 时期的 YCODE 与旧版 ARTEX（均大小写不敏感）。
-	if u := strings.ToUpper(req.Username); u != "YUELUO" && u != "YCODE" && u != "ARTEX" {
+	if u := strings.ToUpper(req.Username); u != "YUELUO" && u != "YCODE" && u != "YUELuo" {
 		loginLimiter.RecordFail(ip)
 		writeErr(w, 401, "用户名或密码错误")
 		return

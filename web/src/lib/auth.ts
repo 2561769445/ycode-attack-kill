@@ -38,7 +38,8 @@ export const auth = {
       // base64url → base64
       const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
       const username: string = payload.sub ?? "yueluo";
-      return { id: "1", name: username, username, email: "", avatar: "", role: "operator" };
+      // [llmfix] 显示名固定为平台品牌，不依赖 JWT sub（旧 token 里可能还是 ARTEX）
+      return { id: "1", name: "月落", username, email: "", avatar: "", role: "operator" };
     } catch {
       return null;
     }
