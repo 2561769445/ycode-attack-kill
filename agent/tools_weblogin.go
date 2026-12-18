@@ -253,7 +253,7 @@ func (t *ToolSet) httpLoginCheck() actool.CoreTool {
 			autodetected := false
 			if uf == "" || pf == "" {
 				req, _ := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
-				req.Header.Set("User-Agent", "YCode-recon/0.3")
+				req.Header.Set("User-Agent", "Moonfall-recon/1.0")
 				resp, err := client.Do(req)
 				if err != nil {
 					return actool.Errorf("登录页不可达: " + err.Error()), nil
@@ -327,7 +327,7 @@ func (t *ToolSet) httpLoginCheck() actool.CoreTool {
 					req, _ = http.NewRequestWithContext(ctx, http.MethodPost, action, strings.NewReader(body))
 					req.Header.Set("Content-Type", ctype)
 				}
-				req.Header.Set("User-Agent", "YCode-recon/0.3")
+				req.Header.Set("User-Agent", "Moonfall-recon/1.0")
 				start := time.Now()
 				resp, err := client.Do(req)
 				if err != nil {
