@@ -131,7 +131,7 @@ func TrafficSnapshotID(snapshot TrafficEvidenceSnapshot) string {
 	snapshot = snapshot.Normalize()
 	snapshot.ID = ""
 	snapshot.CreatedAt = time.Time{}
-	rawRaw, _ := json.Marshal((snapshot)
+	raw, _ := json.Marshal(snapshot)
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }
