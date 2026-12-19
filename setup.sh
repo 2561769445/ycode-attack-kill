@@ -99,6 +99,39 @@ EOF
     chmod 600 "$DEST/config.json"
 fi
 
+echo "===[3.5/6] 浏览器 + 系统库 + Python（browser 工具依赖）==="
+# 系统库（chrome-headless-shell 运行必需）
+NEED_LIBS="libnss3 libnspr4 libexpat1 libglib2.0-0 libgbm1 libasound2"
+MISSING=""
+for lib in $NEED_LIBS; do
+    dpkg -s "$lib" >/dev/null 2>&1 || MISSING="$MISSING $lib"
+done
+if [ -n "$MISSING" ]; then
+    echo "  安装系统库:$MISSING"
+    apt-get install -y -qq $MISSING >/dev/null 2>&1 || echo "  [!] 系统库安装失败（browser 工具可能不可用）"
+else
+    echo "  系统库已齐"
+fi
+# chrome-headless-shell 下载
+CHS_DIR="$DEST/browser"
+if [ ! -x "$CHS_DIR/chrome-headless-shell" ]; then
+    echo "  下载 chrome-headless-shell..."
+    mkdir -p "$CHS_DIR"
+    CHS_URL="https://registry.npmmirror.com/-/binary/chrome-for-testing/131.0.6778.204/linux64/chrome-headless-shell-linux64.zip"
+    wget -q "$CHS_URL" -O /tmp/chs.zip 2>/dev/null \
+        && (cd "$CHS_DIR" && python3 -m zipfile -e /tmp/chs.zip . && chmod +x "$CHS_DIR/chrome-headless-shell" && rm -f /tmp/chs.zip) \
+        && echo "  chrome-headless-shell 就绪" \
+        || echo "  [!] 下载失败（browser 工具不可用，其余功能不受影响）"
+else
+    echo "  chrome-headless-shell 已存在"
+fi
+# Python 3 检查（脚本工具依赖）
+if command -v python3 >/dev/null 2>&1; then
+    echo "  Python3: $(python3 --version 2>&1)"
+else
+    echo "  [!] Python3 未安装（apt install python3 即可，脚本工具不可用）"
+fi
+
 echo "===[4/5] 启动服务 ==="
 pkill -TERM -x artex 2>/dev/null && sleep 3 || true
 cd "$DEST"
