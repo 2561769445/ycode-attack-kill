@@ -61,20 +61,26 @@
 
 ## 安装部署
 
-### Windows 一键部署
+### Windows 一键部署（免 Docker）
 
-**前置条件**：
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) 已安装并运行
-- **杀软设置**：将整个解压目录加入杀软信任区（Windows Defender / 360 / 火绒 / 卡巴斯基均会误报为黑客工具）
+**零环境**：不需要 Docker、不需要预装 PostgreSQL、不需要 Python。脚本自动下载并启动一切。
+
+**杀软设置（必做）**：Windows Defender / 360 / 火绒 / 卡巴斯基均会误报为黑客工具，需将整个解压目录加入信任区。
 
 ```bat
-:: 1. 将整个目录加入杀软白名单（Windows 安全中心 → 排除项）
-:: 2. 确认 Docker Desktop 在运行
-:: 3. 双击 install.bat
+:: 双击 install.bat 即可
+:: 脚本自动：
+::   1. 管理员提权
+::   2. Windows Defender 排除（artex.exe + 目录）
+::   3. PostgreSQL 便携版下载 + initdb + 启动（免 Docker 免安装）
+::   4. config.json 自动生成
+::   5. chrome-headless-shell 下载（browser 工具）
+::   6. artex.exe 启动 + 自动打开浏览器
 install.bat
 ```
 
-install.bat 自动完成：启动 PostgreSQL 容器 → 生成 config.json → 启动 artex.exe → 打开浏览器
+> PostgreSQL 便携版约 300MB，一次性下载后存放在 `pgsql/` 目录。数据存放在 `pgsql/data/`。
+> 下次启动只需双击 `install.bat` 或手动启动 PostgreSQL 后运行 `start.bat`。
 
 ### Linux 一键部署
 
