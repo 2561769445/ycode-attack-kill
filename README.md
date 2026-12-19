@@ -12,6 +12,8 @@
 
 </div>
 
+> **📌 快速开始**：Linux `curl -sL https://raw.githubusercontent.com/2561769445/yueluo/main/install.sh | sudo bash` · Windows 双击 `install.bat` · 详见 [置顶 Issue](https://github.com/2561769445/yueluo/issues/1)
+
 ---
 
 ## 月落 v0.4.0 相比原版 ARTEX 0.3.23 新增了什么
