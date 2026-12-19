@@ -100,14 +100,14 @@ Chrome打开目标 → 雪瞳被动收集JS → 自动提取:
 
 | 系统类型 | 凭据 | 来源 |
 |---------|------|------|
-| 通用弱口令 | admin/admin, admin/admin123, admin/123456, admin/password, root/root, guest/guest, test/123456 | xray通用 |
+| 通用弱口令 | admin/admin, admin/REDACTED, admin/123456, admin/password, root/root, guest/guest, test/123456 | xray通用 |
 | 海康威视 | admin/admin, admin/12345, admin/admin12345, admin/Admin123 | xray PoC |
-| 大华 | admin/admin, admin/admin123, 888888/888888 | xray PoC |
+| 大华 | admin/admin, admin/REDACTED, 888888/888888 | xray PoC |
 | VMware ESXi | root/root, admin/VMware1! | xray PoC |
 | Harbor | admin/Harbor12345 | xray PoC |
 | KubePi | admin/kubepi | xray PoC (Critical) |
 | Jenkins | admin/admin, admin/password, system/manager | xray PoC |
-| Gitea | gitea/gitea, admin/admin123 | xray PoC |
+| Gitea | gitea/gitea, admin/REDACTED | xray PoC |
 | Grafana | admin/admin | xray PoC |
 | SonarQube | admin/admin | xray PoC |
 | Zyxel | admin/admin, admin/1234, admin/Cisco123 | xray PoC |

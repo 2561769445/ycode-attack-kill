@@ -2,7 +2,7 @@
 
 > 全部来自真实授权任务中验证过的载荷形状。版本指纹先对（oa-cms-fingerprint 技能），再套对应载荷，命中即按对抗自检流程二次验证。
 
-## jPaas 政务站群（浙江政务云系）
+## jPaas 政务站群（某省政务云系）
 ```http
 # XFH 域名绑定绕过（跨租户渲染/访问，家族批量出现）
 GET /api-gateway/<组件路径>/front/....do?formId=<绑定formId> HTTP/1.1
@@ -29,7 +29,7 @@ X-Forwarded-Host: <绑定的原始域名>
 - GRP-U8：`/servlet/...` SQL 注入历史（group U8R210 系）
 
 ## 若依（RuoYi）
-- 默认 admin/admin123；Druid `/druid/index.html`（session 劫持）；SNailJob 执行器
+- 默认 admin/REDACTED；Druid `/druid/index.html`（session 劫持）；SNailJob 执行器
 - 定时任务 SQL 注入→thymeleaf RCE 链
 
 ## Nacos
@@ -67,7 +67,7 @@ Content-Type: text/xml
 - DEBUG=True：任意 404 页 → 完整 URLconf + 设置（SECRET_KEY/DB）→ 直接枚举全路由
 - 管理面 /admin 弱口令
 
-## 永康 appToken（自研协议形）
+## 某县级市 appToken（自研协议形）
 - 前端 bundle 模块 6b1e/19b1/b775 → mode3 协议（X25519+Ed25519+HKDF+AES-GCM）还原
 - 签发端点 `/otsp-system/japi/v3/sys/app/account/handshake` + `/issue` 匿名 → 2 发拿合法 appToken
 - 传输加密对持有 bundle 密钥的攻击者 = 混淆

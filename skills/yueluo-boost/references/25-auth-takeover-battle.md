@@ -43,8 +43,8 @@
 - **ddddocr（降级管线）**：视觉两次失败才用——4 位纯数字 22/22 全识别（可全自动撞库）；小写字母强扭曲仅 ~17%（爆破不可行）。
 - 视觉与 ddddocr 都失败 → 按纪律换面，不做无边界穷举。
 - 算术验证码 + RSA(JSEncrypt) + CSRF 三层叠加 = 爆破不可行，直接换面。
-- 实战成功口令集：admin/admin123（RuoYi 超管）、root/Aa@123456（交易平台）、admin/123456（nodeAdmin token 直发）、EMQX admin/public、Druid 弱口令、ZRAdmin user/123456、BladeX saber:saber_secret——**默认口令表先于字典**。
+- 实战成功口令集：admin/REDACTED（RuoYi 超管）、root/REDACTED（交易平台）、admin/123456（nodeAdmin token 直发）、EMQX admin/public、Druid 弱口令、ZRAdmin user/123456、BladeX saber:saber_secret——**默认口令表先于字典**。
 
 ## 5. 默认/弱口令优先级
 
-框架默认口令（RuoYi/Druid/EMQX/Nacos/ZR/BladeX）→ admin/admin123 → admin/123456 → root/Aa@123456 → 组织名+年份变体。手机号注册制系统无 admin 可爆破（先判账号体系形态）。
+框架默认口令（RuoYi/Druid/EMQX/Nacos/ZR/BladeX）→ admin/REDACTED → admin/123456 → root/REDACTED → 组织名+年份变体。手机号注册制系统无 admin 可爆破（先判账号体系形态）。

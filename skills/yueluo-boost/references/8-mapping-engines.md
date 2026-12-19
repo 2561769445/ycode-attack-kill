@@ -5,12 +5,12 @@
 ## FOFA
 ```txt
 # 站群/组件批量
-body="api-gateway/jpaas" && domain="jinhua.gov.cn"
+body="api-gateway/jpaas" && domain="pref-gov.example.com"
 app="泛微-EOA" && region=cn
 app="致远OA" && after="2025-01-01"
 header="rememberMe=deleteMe" || cookie="rememberMe=deleteMe"
 # 证书找同家族
-cert.subject="CN=*.jinhua.gov.cn"
+cert.subject="CN=*.pref-gov.example.com"
 # icon hash（特定前端）
 icon_hash="116323821"
 # 标题/关键字
@@ -18,14 +18,14 @@ title="金刚政务云" || title="政务云"
 # 端口/协议
 protocol="redis" && country="CN" && region="zhejiang"
 # 组合：限流后收紧
-host=".jinhua.gov.cn" && status_code="200"
+host=".pref-gov.example.com" && status_code="200"
 ```
 
 ## Hunter（鹰图）
 ```txt
 web.title="政务云"
 web.body="jpaas"
-domain.suffix="jinhua.gov.cn"
+domain.suffix="pref-gov.example.com"
 ip.port="6379" && protocol="redis"
 web.header="X-Forwarded-Host"          # 头回显特征
 cert.subject.cn="*.gov.cn"
@@ -36,19 +36,19 @@ cert.subject.cn="*.gov.cn"
 response:"问卷访问域名不匹配"            # 命中同缺陷家族
 response:"api-gateway/jpaas"
 service:"redis" && location:"浙江"
-cert:"jinhua.gov.cn"
+cert:"pref-gov.example.com"
 ```
 
 ## ZoomEye
 ```txt
-site:".jinhua.gov.cn"
-app:"Spring Boot" ver:"2.x" + country:"CN" + city:"金华"
+site:".pref-gov.example.com"
+app:"Spring Boot" ver:"2.x" + country:"CN" + city:"某地市"
 ```
 
 ## 资产收集组合拳（任务开局）
 ```txt
 # 一域名铺全面
-domain="jinhua.gov.cn"          → 全子域/IP/端口清单
+domain="pref-gov.example.com"          → 全子域/IP/端口清单
 icp 备案查询（beian 模板）       → 单位名下所有域名
 cert 透明度（crt.sh）           → 隐藏子域
 waybackurls/gau                 → 历史 URL 与参数

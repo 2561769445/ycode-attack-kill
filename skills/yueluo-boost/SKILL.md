@@ -51,7 +51,6 @@ description: 触发场景——①疑似高危漏洞的自主深化利用（不�
 - `marker_listener.py [端口]` —— 唯一 marker HTTP 回调监听（SSRF/RCE 归因），JSON 日志
 - `gopher_builder.py redis|fastcgi|mysql ...` —— gopher payload 构造器
 - `xff_test.py <URL> <绑定域名>` —— XFH 单头矩阵自动测试
-- `kev_epss_monitor.py --keywords "IIS" --days 30` —— 联网搜洞三连（KEV 在野+EPSS 概率+NVD 近30天新披露，一次聚合）：碰框架必跑，搜到即对范围内目标实测利用
 - `ipv6_pool_setup.sh [CIDR] [IFACE]` —— 无限 IPv6 代理池一键部署（sysctl/local路由/ndppd/服务端/systemd/自检），产出 http:1551 socks5:1552
 - `ipv6_socks5.py --cidr <prefix>/64 --port 1080` —— 零依赖随机 IPv6 出口 SOCKS5（每连接随机 bind 源地址）
 

@@ -40,7 +40,7 @@ metadata:
   ① 暴力破解窗口: 连续错误10/50/100次 → 多久锁定?
   ② 账号枚举: 错误响应差异 → 用户不存在 vs 密码错误
   ③ 空密码登录 → admin:空白?
-  ④ 默认凭据: admin/admin123, root/root, sa/sa
+  ④ 默认凭据: admin/REDACTED, root/root, sa/sa
   ⑤ 加密方式: 明文? MD5? SM2? → 能否绕过前端加密直发包?
 ```
 

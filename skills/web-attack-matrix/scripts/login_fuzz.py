@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """登录接口自适应爆破 v1.0 — 解决"登录格式差异"瓶颈(vul50实战13个未破项的共同根因)
 自动组合: 端点 × Content-Type(form/json) × 字段名 × 凭据 → 输出成功的组合+token
-用法: python login_fuzz.py <base_url> [--endpoints /login,/api/login] [--creds admin:admin123,...]
+用法: python login_fuzz.py <base_url> [--endpoints /login,/api/login] [--creds admin/REDACTED,...]
 """
 import requests, sys, argparse
 

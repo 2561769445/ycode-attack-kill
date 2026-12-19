@@ -469,7 +469,7 @@ git clone --depth 1 https://github.com/kenyon-wong/Kernelhub.git /opt/Kernelhub
 
 | 产品类型 | 凭据 | 
 |------|------|
-| 通用弱口令 | admin/admin, admin/admin123, admin/123456, admin/password, root/root, guest/guest |
+| 通用弱口令 | admin/admin, admin/REDACTED, admin/123456, admin/password, root/root, guest/guest |
 | 摄像头 | admin/admin, admin/12345, admin/admin12345, admin/Admin123 |
 | OA系统 | admin/admin, admin/seeyon, admin/ecology, admin/wanhu |
 | 中间件 | admin/admin, system/manager, weblogic/welcome1, jboss/admin |

@@ -35,8 +35,8 @@ Fofa: domain="example.com"
 ### 维度2: title+城市名+行业关键词（★★★ 最核心！）
 ```
 Fofa: title="杭州" && title="交通"
-Fofa: title="宁波" && title="公交"
-Fofa: title="温州" && title="港航"
+Fofa: title="某计划单列市" && title="公交"
+Fofa: title="某市" && title="港航"
 ```
 **★ Fofa的city字段不可靠（返回0条），必须用title中含城市名代替！**
 适用所有地市+区县+所有行业关键词组合。
@@ -53,7 +53,7 @@ Fofa: title="港航集团" && country="CN"
 ```
 site:example.com
 "example.com" 杭州公交
-"example.com" 金华公交
+"example.com" 某地市公交
 ```
 搜索引擎能发现测绘引擎没收录的域名。
 
@@ -164,7 +164,7 @@ headers = {"X-QuakeToken": KEY}
 
 ## ★ 实战教训（v1.0→v3.0累积）
 
-1. **Excel多Sheet必全读** — 宁波3Sheet/杭州2Sheet/温州2Sheet，漏Sheet=漏城市
+1. **Excel多Sheet必全读** — 某计划单列市3Sheet/杭州2Sheet/某市2Sheet，漏Sheet=漏城市
 2. **Fofa city字段不可靠** — `city="杭州"`返回0条，用`title="杭州"`代替
 3. **Hunter中文需GBK编码** — `base64(query.encode('gbk'))`，否则400错误
 4. **逐条搜索不可替代** — 98域名=98次搜索，通配符不够
