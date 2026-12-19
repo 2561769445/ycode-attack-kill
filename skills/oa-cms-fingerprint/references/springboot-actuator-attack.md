@@ -73,8 +73,8 @@ POST /actuator/gateway/refresh
 
 ## ★ Druid未授权利用（2026-07-26实战新增）
 
-EHole扫描浙江交通行业2017个资产→发现多个Druid未授权:
-- <IP>/druid/index.html **浙江省机场集团** (Bootstrap+AlibabaDruid)
+EHole扫描[某地]交通行业2017个资产→发现多个Druid未授权:
+- <IP>/druid/index.html **[某地]省机场集团** (Bootstrap+AlibabaDruid)
 - example.com/druid/index.html
 - <IP>/druid/index.html
 

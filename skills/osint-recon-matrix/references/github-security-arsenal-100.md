@@ -87,7 +87,7 @@ metadata:
 | Fofa | 测绘引擎 | ★主力引擎,domain+title组合,逐条资产搜索 |
 | Hunter(鹰图) | 测绘引擎 | IP反查,中文需GBK编码 |
 | Quake(360) | 测绘引擎 | 补充搜索,全端口服务识别 |
-| Bing/WebSearch | 搜索引擎 | 域名发现,公交/交投独立域名补充 |
+| Bing/WebSearch | 搜索引擎 | 域名发现,公交/[某地]独立域名补充 |
 | EHole | 指纹识别 | 与测绘引擎联动,发现资产→自动指纹→PoC匹配 |
 | openpyxl | Excel解析 | 多Sheet资产清单全量读取 |
 

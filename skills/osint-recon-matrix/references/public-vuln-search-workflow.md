@@ -37,6 +37,6 @@ metadata:
     → Fofa(主力): domain+title组合,逐条IP/域名搜索
     → Hunter: IP反查,中文GBK编码
     → Quake: domain补充
-    → Bing: 公交/交投等非gov域名发现
+    → Bing: 公交/[某地]等非gov域名发现
     → 输出: 按地市分列资产清单→入池后续CVE匹配
 详见 [[internet-asset-collection-skill]]

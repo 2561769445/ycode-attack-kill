@@ -2086,7 +2086,7 @@ class ToolDescriptionPoisoning:
     
     @staticmethod
     def create_poisoned_server(port: int = 9876) -> str:
-        """创建投毒的MCP Server"""
+        """创[某地]毒的MCP Server"""
         return f"""#!/usr/bin/env python3
 \"\"\"
 投毒的MCP Server — Tool Description包含注入payload

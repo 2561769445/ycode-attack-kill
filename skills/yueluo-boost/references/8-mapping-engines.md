@@ -35,7 +35,7 @@ cert.subject.cn="*.gov.cn"
 ```txt
 response:"问卷访问域名不匹配"            # 命中同缺陷家族
 response:"api-gateway/jpaas"
-service:"redis" && location:"浙江"
+service:"redis" && location:"[某地]"
 cert:"pref-gov.example.com"
 ```
 

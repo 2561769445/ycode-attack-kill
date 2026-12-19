@@ -403,7 +403,7 @@ site:example.com           # 发现子站结构
 ```
 
 ### ★ 八维度搜索矩阵
-1. domain+title（最有效）| 2. 逐条表格资产 | 3. 公交/交投专项
+1. domain+title（最有效）| 2. 逐条表格资产 | 3. 公交/[某地]专项
 4. Bing辅助发现 | 5. gov域名组合 | 6. IP反查
 7. 子公司逐条 | 8. body/cert辅助
 
@@ -412,7 +412,7 @@ site:example.com           # 发现子站结构
 2. 逐条资产搜索（98域名=98次Fofa搜索）
 3. Fofa city不可靠→用domain+title
 4. Hunter中文GBK编码→否则400
-5. 公交/交投域名独立→Bing补充
+5. 公交/[某地]域名独立→Bing补充
 6. 审计补漏→对比表格清单vs查询记录
 
 详见 [[internet-asset-collection-skill]]

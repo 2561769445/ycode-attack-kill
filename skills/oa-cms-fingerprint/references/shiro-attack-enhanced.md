@@ -68,8 +68,8 @@ Related: [[red-team-persona]], [[springboot-actuator-attack]], [[internet-asset-
 
 ## ★ Shiro实战快速利用（2026-07-26新增）
 
-EHole扫描浙江交通行业发现Shiro:
-- <IP> **某市交通投资集团** (Shiro+MCMS+UEditor)
+EHole扫描[某地]交通行业发现Shiro:
+- <IP> **某[已脱]** (Shiro+MCMS+UEditor)
 - example.com (Shiro+AccessControl)
 
 ### 一键检测+利用
@@ -95,6 +95,6 @@ curl http://target/cmd?x=whoami
 ### ★EHole联动: 指纹识别到Shiro→自动触发Key爆破→JavaChains生成Payload
 
 ### 交通行业Shiro套路
-- 交投集团门户: 常使用Shiro+MCMS/大汉组合
+- [某地]集团门户: 常使用Shiro+MCMS/大汉组合
 - 公路管理平台: Shiro+SpringBoot
 - 公交系统: Shiro+微信小程序后端

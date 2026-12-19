@@ -124,7 +124,7 @@ Related: [[poc-full-coverage-system]] [[ehole-fingerprint-tool]] [[fingerprint-p
 1. 测绘引擎(Fofa/Hunter/Quake/Bing)发现资产→按地市/单位分组
 2. 每组资产→EHole指纹识别→命中产品→查PoC索引
 3. 测绘引擎的domain/title搜索结果→自动提取CMS指纹特征
-4. 公交/交投等非gov域名资产→指纹识别→行业专属PoC匹配
+4. 公交/[某地]等非gov域名资产→指纹识别→行业专属PoC匹配
 
 联动触发: 测绘引擎输出→自动喂入EHole指纹→PoC匹配→攻击链
 详见 [[internet-asset-collection-skill]] [[ehole-fingerprint-tool]]

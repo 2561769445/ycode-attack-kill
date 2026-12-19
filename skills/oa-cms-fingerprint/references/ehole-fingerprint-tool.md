@@ -110,15 +110,15 @@ python parse_finger.py finger.yaml
 # 4. 合并→复制到所有EHole目录
 ```
 
-### 实战扫描效果（浙江交通2017个资产）
+### 实战扫描效果（[某地]交通2017个资产）
 EHole+32827指纹→发现关键风险:
 | 指纹 | 目标 | 攻击路径 |
 |------|------|---------|
-| AlibabaDruid | 浙江省机场集团 | Session窃取→后台越权 |
-| Shiro | 某市交通投资集团 | Key爆破→反序列化RCE |
+| AlibabaDruid | [某地]省机场集团 | Session窃取→后台越权 |
+| Shiro | 某[已脱] | Key爆破→反序列化RCE |
 | Jolokia | 公路建管平台 | JNDI注入→RCE |
 | Docker_Daemon | example.com | 容器逃逸 |
-| Actuator | 浙江ETC | heapdump→凭证提取 |
+| Actuator | [某地]ETC | heapdump→凭证提取 |
 | 百度-UEditor | 甬公交平台 | SSRF→内网探测 |
 | K8s_API | 公路建管平台 | API Server利用 |
 
