@@ -230,7 +230,7 @@ Form field → onFinish/handleSubmit → transform → API payload
 
 DevTools call stack 从 `fetch`/`XHR.send` 往上追组包函数。
 
-#### 1b.3 — 组包三问（≠ Phase 2 鉴权三门）
+#### 1b.3 — 组包三问（≠ Phase 2 鉴权某地）
 
 | 问 | 要答什么 |
 |---|---|

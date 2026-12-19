@@ -34,7 +34,7 @@ Fofa: domain="example.com"
 
 ### 维度2: title+城市名+行业关键词（★★★ 最核心！）
 ```
-Fofa: title="杭州" && title="交通"
+Fofa: title="某市" && title="交通"
 Fofa: title="某计划单列市" && title="公交"
 Fofa: title="某市" && title="港航"
 ```
@@ -52,14 +52,14 @@ Fofa: title="港航集团" && country="CN"
 ### 维度4: Bing/搜索引擎辅助发现
 ```
 site:example.com
-"example.com" 杭州公交
+"example.com" 某市公交
 "example.com" 某地市公交
 ```
 搜索引擎能发现测绘引擎没收录的域名。
 
 ### 维度5: body正文搜索
 ```
-Fofa: body="交通运输局" && body="杭州" && country="CN"
+Fofa: body="交通运输局" && body="某市" && country="CN"
 ```
 发现非标准标题的交通系统。
 
@@ -85,8 +85,8 @@ Fofa: port="8002" && title="公交"
 
 ### 维度9: 区县级搜索
 ```
-Fofa: title="萧山" && title="交通"
-Fofa: title="乐清" && title="公交"
+Fofa: title="某区" && title="交通"
+Fofa: title="某县级市" && title="公交"
 ```
 每个地市下辖区县名+行业关键词。
 
@@ -164,8 +164,8 @@ headers = {"X-QuakeToken": KEY}
 
 ## ★ 实战教训（v1.0→v3.0累积）
 
-1. **Excel多Sheet必全读** — 某计划单列市3Sheet/杭州2Sheet/某市2Sheet，漏Sheet=漏城市
-2. **Fofa city字段不可靠** — `city="杭州"`返回0条，用`title="杭州"`代替
+1. **Excel多Sheet必全读** — 某计划单列市3Sheet/某市2Sheet/某市2Sheet，漏Sheet=漏城市
+2. **Fofa city字段不可靠** — `city="某市"`返回0条，用`title="某市"`代替
 3. **Hunter中文需GBK编码** — `base64(query.encode('gbk'))`，否则400错误
 4. **逐条搜索不可替代** — 98域名=98次搜索，通配符不够
 5. **公交/交投域名独立于gov** — hzbus/sxbus/jhbus需专项搜索
@@ -187,7 +187,7 @@ for sname in wb.sheetnames:  # ★所有Sheet!
 ```
 
 ### Phase 1: domain+title城市关键词搜索
-对每个地市×每个行业关键词，`title="杭州" && title="交通"` 组合
+对每个地市×每个行业关键词，`title="某市" && title="交通"` 组合
 
 ### Phase 2: 公交/交投/港航专项
 对非gov域名的公交集团、交投集团、港航集团单独搜索

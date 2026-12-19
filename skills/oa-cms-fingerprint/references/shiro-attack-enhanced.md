@@ -69,7 +69,7 @@ Related: [[red-team-persona]], [[springboot-actuator-attack]], [[internet-asset-
 ## ★ Shiro实战快速利用（2026-07-26新增）
 
 EHole扫描浙江交通行业发现Shiro:
-- <IP> **湖州市交通投资集团有限公司** (Shiro+MCMS+UEditor)
+- <IP> **某市交通投资集团** (Shiro+MCMS+UEditor)
 - example.com (Shiro+AccessControl)
 
 ### 一键检测+利用

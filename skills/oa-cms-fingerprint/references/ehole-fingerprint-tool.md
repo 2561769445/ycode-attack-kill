@@ -115,7 +115,7 @@ EHole+32827指纹→发现关键风险:
 | 指纹 | 目标 | 攻击路径 |
 |------|------|---------|
 | AlibabaDruid | 浙江省机场集团 | Session窃取→后台越权 |
-| Shiro | 湖州交通投资集团 | Key爆破→反序列化RCE |
+| Shiro | 某市交通投资集团 | Key爆破→反序列化RCE |
 | Jolokia | 公路建管平台 | JNDI注入→RCE |
 | Docker_Daemon | example.com | 容器逃逸 |
 | Actuator | 浙江ETC | heapdump→凭证提取 |

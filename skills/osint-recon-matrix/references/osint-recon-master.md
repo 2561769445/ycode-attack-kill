@@ -374,12 +374,12 @@ nuclei -l alive_$1.txt -t ~/nuclei-templates/tech-detect/ -o tech_$1.txt
 # 语法: domain="" title="" body="" ip="" icp="" 
 # ★核心铁律: city=""字段中文不可靠(返回0), 用domain+title代替★
 domain="example.com" && title="交通"     # ✅ 正确
-city="杭州" && title="交通"                   # ❌ 返回0条
+city="某市" && title="交通"                   # ❌ 返回0条
 
 # 逐条资产搜索（最可靠方式）
 domain="example.com"   # 每个具体子域名单独搜
 ip="<IP>"              # 每个IP单独搜
-title="丽水公交" && country="CN"  # 每个公司名单独搜
+title="某市公交" && country="CN"  # 每个公司名单独搜
 ```
 
 ### Hunter/鹰图（IP反查专用）
@@ -399,7 +399,7 @@ query_b64 = base64.b64encode(query.encode('gbk')).decode()
 ### Bing/WebSearch（域名发现补充）
 ```
 site:example.com           # 发现子站结构  
-"example.com" 杭州公交         # 公交公司域名发现
+"example.com" 某市公交         # 公交公司域名发现
 ```
 
 ### ★ 八维度搜索矩阵

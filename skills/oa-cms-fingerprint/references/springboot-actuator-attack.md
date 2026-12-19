@@ -102,7 +102,7 @@ druid/admin, root/root, admin/password, druid/123456
 EHole发现Jolokia暴露:
 - example.com (公路建管平台)
 - <IP>/aTrust
-- <IP> (浙江科技大脑·舟山平台)
+- <IP> (某省科技平台)
 
 ### 利用链
 ```bash
