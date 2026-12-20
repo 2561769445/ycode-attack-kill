@@ -16,7 +16,7 @@ func TestCyberspaceReconSmoke(t *testing.T) {
 	if err != nil {
 		t.Logf("hunter(disabled) => err: %v", err)
 	} else {
-		t.Logf("hunter(disabled) => %s", string(res.Text()))
+		b, _ := json.Marshal(res); t.Logf("hunter(disabled) => %s", string(b))
 	}
 
 	// 2) 已启用 + 假 key → FOFA 服务端真实响应
@@ -25,6 +25,6 @@ func TestCyberspaceReconSmoke(t *testing.T) {
 	if err2 != nil {
 		t.Logf("fofa(enabled) => err: %v", err2)
 	} else {
-		t.Logf("fofa(enabled) => %s", string(res2.Text()))
+		b2, _ := json.Marshal(res2); t.Logf("fofa(enabled) => %s", string(b2))
 	}
 }
