@@ -99,6 +99,13 @@
 
 **零环境**：不需要 Docker、不需要预装 PostgreSQL、不需要 Python。脚本自动下载并启动一切。
 
+### Windows 一键部署（免 Docker）
+
+**零环境**：不需要 Docker、不需要预装 PostgreSQL、不需要 Python。脚本自动下载并启动一切。
+
+**Release 下载用户（推荐）**：下载 `YUELuo-0.4.0-windows-amd64.zip` → 解压 → 双击 `install.bat`（首次，自动下载便携 PG + 浏览器）→ 之后日常双击 `start.exe`。
+单下 `artex.exe` 也行：首次运行会**自动下载**便携 PostgreSQL 与浏览器到所在目录并生成缺省配置（需联网，约 420MB，仅一次）。
+
 **杀软设置（必做）**：Windows Defender / 360 / 火绒 / 卡巴斯基均会误报为黑客工具，需将整个解压目录加入信任区。
 
 ```bat
@@ -113,7 +120,7 @@
 install.bat
 ```
 
-> PostgreSQL 便携版约 300MB，**就放在本目录的 `pgsql/` 下**（数据在 `pgsql/data/`），方便寻找和搬迁。
+> PostgreSQL 便携版约 300MB，**就放在本目录的 `pgsql/` 下**（数据在 `pgsql/data/`），方便寻找和搬迁。Release 的 zip 包内置 install.bat / start.bat / start.exe / artex.exe，解压即用。
 >
 > **日常启动**（装完一次后不再需要 install.bat）：
 > - 双击 `start.exe`（推荐）——自动拉起 `pgsql/` 便携数据库 → 启动 artex → 退出时按回车关窗
