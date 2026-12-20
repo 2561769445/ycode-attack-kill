@@ -243,6 +243,7 @@ type Manager struct {
 	webSearchBackend string
 	braveKey         string
 	tavilyKey        string
+	cyberspaceCfg    string
 	webSearchProxy   string
 	// globalProxy is the egress proxy all target traffic routes through
 	// (http/https/socks5, optional user:pass). Empty = direct. When traffic
@@ -259,6 +260,7 @@ const (
 	settingWebSearchBackend    = "web_search_backend"
 	settingBraveKey            = "brave_search_api_key"
 	settingTavilyKey           = "tavily_search_api_key"
+	settingCyberspaceConfig    = "cyberspace_config"
 	settingWebSearchProxy      = "web_search_proxy"
 	// settingGlobalProxy is the global egress proxy for all target traffic
 	// (http/https/socks5). Empty = direct. Distinct from web_search_proxy (which
@@ -429,6 +431,11 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if v, ok, _ := pg.GetSetting(settingTavilyKey); ok {
 		m.tavilyKey = v
 	}
+	// 测绘平台配置（FOFA/Hunter/Quake/ZoomEye，JSON）推给 agent 包持有器
+	if v, ok, _ := pg.GetSetting(settingCyberspaceConfig); ok {
+		m.cyberspaceCfg = v
+	}
+	agent.SetCyberspaceConfig(m.cyberspaceCfg)
 	if v, ok, _ := pg.GetSetting(settingWebSearchProxy); ok {
 		m.webSearchProxy = v
 	}
@@ -630,6 +637,28 @@ func (m *Manager) SetWebSearch(on bool, backend string, braveKey, tavilyKey, pro
 		m.mu.Unlock()
 	}
 	return nil
+}
+
+// SetCyberspaceConfig persists the cyberspace-mapping platform config (JSON) and
+// pushes it to the agent package for the cyberspace_recon tool.
+func (m *Manager) SetCyberspaceConfig(cfg string) error {
+	cfg = strings.TrimSpace(cfg)
+	if cfg == "" {
+		cfg = "{}"
+	}
+	if err := m.pg.SetSetting(settingCyberspaceConfig, cfg); err != nil {
+		return err
+	}
+	m.mu.Lock()
+	m.cyberspaceCfg = cfg
+	m.mu.Unlock()
+	agent.SetCyberspaceConfig(cfg)
+	return nil
+}
+
+// CyberspaceConfig returns the stored JSON (may be empty).
+func (m *Manager) CyberspaceConfig() string {
+	return m.cyberspaceCfg
 }
 
 // browserMCPName is the seeded Playwright MCP whose proxy args + CA env are kept

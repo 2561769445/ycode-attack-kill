@@ -946,6 +946,7 @@ export interface TrafficHost {
 
 // ---- App settings (runtime toggles) ----
 export interface Settings {
+  cyberspace_config?: string; // 测绘平台配置 JSON（fofa/hunter/quake/zoomeye：enabled+key）
   traffic_capture: boolean;
   credential_agent_enabled: boolean;
   credential_traffic_binding: boolean;
