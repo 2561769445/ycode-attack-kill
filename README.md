@@ -14,6 +14,25 @@
 
 > **📌 快速开始**：Linux `curl -sL https://raw.githubusercontent.com/2561769445/yueluo/main/install.sh | sudo bash` · Windows 双击 `install.bat` · 详见 [置顶 Issue](https://github.com/2561769445/yueluo/issues/1)
 
+
+## 平台预览
+
+| 总览仪表盘 | 探索链路图谱（kill-chain） |
+|:---:|:---:|
+| <img src="screenshots/dashboard.png" width="100%" alt="总览仪表盘"/> | <img src="screenshots/graph.png" width="100%" alt="探索链路图谱"/> |
+| **漏洞发现汇总** | **任务管理** |
+| <img src="screenshots/findings.png" width="100%" alt="漏洞发现汇总"/> | <img src="screenshots/tasks.png" width="100%" alt="任务管理"/> |
+| **Agent 对话** | **流量录制与交互** |
+| <img src="screenshots/chat.png" width="100%" alt="Agent 对话"/> | <img src="screenshots/traffic.png" width="100%" alt="流量交互"/> |
+| **资产管理** | **任务会话** |
+| <img src="screenshots/assets.png" width="100%" alt="资产管理"/> | <img src="screenshots/sessions.png" width="100%" alt="任务会话"/> |
+| **LLM 配置（多 provider 故障转移）** | **Agent 编排** |
+| <img src="screenshots/llm.png" width="100%" alt="LLM 配置"/> | <img src="screenshots/agents.png" width="100%" alt="Agent 编排"/> |
+| **拦截规则与审批** | **系统日志** |
+| <img src="screenshots/intercept.png" width="100%" alt="拦截规则与审批"/> | <img src="screenshots/logs.png" width="100%" alt="系统日志"/> |
+
+> 截图取自平台内置演示任务（acme.com 演示目标）运行实况，不含任何真实客户数据。
+
 ---
 
 ## 月落 v0.4.0 相比原版 ARTEX 0.3.23 新增了什么
