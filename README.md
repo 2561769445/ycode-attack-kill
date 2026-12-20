@@ -112,14 +112,20 @@
 install.bat
 ```
 
-> PostgreSQL 便携版约 300MB，一次性下载后存放在 `pgsql/` 目录。数据存放在 `pgsql/data/`。
-> 下次启动只需双击 `install.bat` 或手动启动 PostgreSQL 后运行 `start.bat`。
+> PostgreSQL 便携版约 300MB，**就放在本目录的 `pgsql/` 下**（数据在 `pgsql/data/`），方便寻找和搬迁。
+>
+> **日常启动**（装完一次后不再需要 install.bat）：
+> - 双击 `start.exe`（推荐）——自动拉起 `pgsql/` 便携数据库 → 启动 artex → 退出时按回车关窗
+> - 或双击 `artex.exe`——同样会自动拉起便携 PostgreSQL（首次自动 initdb、生成缺省 config.json）
+> - 进程被关掉后：再双击一次 `start.exe`（或 `artex.exe`）即可恢复
 
 ### Linux 一键部署
 
 ```bash
 unzip YUELuo-0.4.0-linux-amd64.zip -d yueluo && cd yueluo
-sudo bash setup.sh
+sudo bash setup.sh      # 首次安装（装依赖 + 建库 + 启动）
+
+./start                 # 日常启动（等价 ./start.sh，自动守护重启）
 
 # 可选参数
 sudo bash setup.sh --port 9000
@@ -271,7 +277,7 @@ AD-attack-matrix / cloud-k8s-matrix / intranet-pivot / osint-recon-matrix / web-
 
 ```bash
 # Linux
-cd /root/ycode && ./start.sh
+cd /root/ycode && ./start   # 等价 ./start.sh
 nohup ./start.sh > ycode-run.log 2>&1 &
 tail -f /root/ycode/ycode-run.log
 pkill -TERM -x artex
