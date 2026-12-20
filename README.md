@@ -257,7 +257,7 @@ start.bat          # 启动服务
 
 ## 许可证
 
-[AGPL-3.0](LICENSE) — 沿用上游 [ARTEX](https://github.com/RuoJi6/ARTEX)。衍生作品须同样开源。仅供授权测试。
+[AGPL-3.0](LICENSE) — 沿用上游 [ARTEX](https://github.com/RuoJi6/ARTEX)。衍生作品须同样开源。本项目仅供个人学习参考使用，请勿用于任何生产环境或未授权测试。
 
 ---
 
