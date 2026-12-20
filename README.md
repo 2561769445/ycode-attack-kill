@@ -49,7 +49,7 @@
 
 ## 月落 v0.4.0 相比原版 ARTEX 0.3.23 新增了什么
 
-### 新增渗透工具（5 个纯 Go，随二进制自带，零外部依赖）
+### 新增渗透工具（6 个纯 Go，随二进制自带，零外部依赖）
 
 | 工具 | 实战场景 |
 |------|----------|
@@ -57,6 +57,7 @@
 | **subdomain_enum** | crt.sh 证书透明日志被动子域聚合 + DNS 解析存活验证（并发 10），输出 live 子域+IP。**授权范围内子域收集，无需 API key** |
 | **aliyun_ak_check** | 阿里云 AK/SK 有效性验证（RPC 签名 v1 纯 Go 实现）+ ECS 实例枚举 + OSS Bucket 列表。**云凭据验证与资源面测绘** |
 | **apk_static** | jadx 反编译 APK/IPA/DEX + 自动提取硬编码密钥（阿里云/AWS AK、GitHub token、JWT、私钥、JDBC、api_key）+ HTTP 接口清单。**移动端安全评估** |
+| **multicloud_ak_check** | 多云 AK/SK 有效性验证：腾讯云 TC3 / AWS SigV4 / 华为 SDK-HMAC / 火山引擎 / Azure 服务主体 / GCP 服务账号（JWT RS256），验证 + 资源枚举（CVM/S3/订阅/项目）。**六家云凭据一次验清** |
 | **kev_epss_monitor** | CISA KEV 在野利用目录 + FIRST EPSS 利用概率 + NVD 近 30 天新披露——一次命令三源台账。**时间轴追新：确保新披露的洞不被漏掉** |
 
 ### 新增引擎能力
@@ -178,7 +179,7 @@ docker-compose up -d
 
 ---
 
-## 内置工具清单（22 个纯 Go，零外部二进制依赖）
+## 内置工具清单（23 个纯 Go，零外部二进制依赖）
 
 <details><summary>展开完整工具清单</summary>
 
@@ -188,6 +189,7 @@ docker-compose up -d
 | subdomain_enum | 侦察 | crt.sh 子域聚合 + DNS 验证 |
 | aliyun_ak_check | 云安全 | AK/SK 验证 + ECS/OSS 枚举 |
 | apk_static | 移动端 | jadx 反编译 + 密钥提取 |
+| multicloud_ak_check | 云安全 | 多云 AK/SK 验证（腾讯 TC3/AWS SigV4/华为 SDK-HMAC/火山/Azure SP/GCP JWT）+ 资源枚举 |
 | waf_probe | 打点 | 30+ WAF 指纹 + payload 变体 |
 | dir_probe | 侦察 | 目录枚举（走录制代理） |
 | http_login_check | 打点 | HTTP 登录凭据测试 |
