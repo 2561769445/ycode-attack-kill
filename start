@@ -1,0 +1,4 @@
+#!/bin/sh
+# 月落启动入口（等价 ./start.sh）：./start [参数透传]
+cd "$(dirname "$0")" || exit 1
+exec ./start.sh "$@"
