@@ -15,23 +15,35 @@
 > **📌 快速开始**：Linux `curl -sL https://raw.githubusercontent.com/2561769445/yueluo/main/install.sh | sudo bash` · Windows 双击 `install.bat` · 详见 [置顶 Issue](https://github.com/2561769445/yueluo/issues/1)
 
 
+
+<img src="screenshots/overview.jpg" width="88%" alt="月落平台核心界面"/>
+
+<img src="screenshots/overview-2.jpg" width="88%" alt="月落平台：发现/流量/资产/LLM"/>
+
+<img src="screenshots/overview-3.jpg" width="88%" alt="月落平台：工具/拦截/Agent/日志"/>
+
 ## 平台预览
 
-| 总览仪表盘 | 探索链路图谱（kill-chain） |
+三张拼图海报已置于 README 顶部（仪表盘/任务/执行过程/探索链路、发现/流量/资产/LLM、工具执行/拦截规则/Agent 编排/系统日志）。
+
+<details><summary>分页单图（点击展开）</summary>
+
+| 页面 | 截图 |
 |:---:|:---:|
-| <img src="screenshots/dashboard.png" width="100%" alt="总览仪表盘"/> | <img src="screenshots/graph.png" width="100%" alt="探索链路图谱"/> |
-| **漏洞发现汇总** | **任务管理** |
-| <img src="screenshots/findings.png" width="100%" alt="漏洞发现汇总"/> | <img src="screenshots/tasks.png" width="100%" alt="任务管理"/> |
-| **Agent 对话** | **流量录制与交互** |
-| <img src="screenshots/chat.png" width="100%" alt="Agent 对话"/> | <img src="screenshots/traffic.png" width="100%" alt="流量交互"/> |
-| **资产管理** | **任务会话** |
-| <img src="screenshots/assets.png" width="100%" alt="资产管理"/> | <img src="screenshots/sessions.png" width="100%" alt="任务会话"/> |
-| **LLM 配置（多 provider 故障转移）** | **Agent 编排** |
-| <img src="screenshots/llm.png" width="100%" alt="LLM 配置"/> | <img src="screenshots/agents.png" width="100%" alt="Agent 编排"/> |
-| **拦截规则与审批** | **系统日志** |
-| <img src="screenshots/intercept.png" width="100%" alt="拦截规则与审批"/> | <img src="screenshots/logs.png" width="100%" alt="系统日志"/> |
+| 漏洞发现汇总 | <img src="screenshots/findings.png" width="100%" alt="漏洞发现汇总"/> |
+| 任务管理 | <img src="screenshots/tasks.png" width="100%" alt="任务管理"/> |
+| Agent 对话 | <img src="screenshots/chat.png" width="100%" alt="Agent 对话"/> |
+| 流量录制与交互 | <img src="screenshots/traffic.png" width="100%" alt="流量交互"/> |
+| 资产管理 | <img src="screenshots/assets.png" width="100%" alt="资产管理"/> |
+| 任务会话（执行过程） | <img src="screenshots/sessions.png" width="100%" alt="任务会话"/> |
+| LLM 配置 | <img src="screenshots/llm.png" width="100%" alt="LLM 配置"/> |
+| Agent 编排 | <img src="screenshots/agents.png" width="100%" alt="Agent 编排"/> |
+| 拦截规则与审批 | <img src="screenshots/intercept.png" width="100%" alt="拦截规则与审批"/> |
+| 系统日志 | <img src="screenshots/logs.png" width="100%" alt="系统日志"/> |
 
 > 截图取自平台内置演示任务（acme.com 演示目标）运行实况，不含任何真实客户数据。
+
+</details>
 
 ---
 
@@ -193,7 +205,23 @@ docker-compose up -d
 
 ---
 
-## 技能系统
+## 技能系统（28 个 · 304 文件）
+
+**ycode 引擎方法论技能包（9 个，本轮新增）**：
+
+| 技能 | 内容 |
+|------|------|
+| attack-orchestration | 多轮/多 agent 攻击编排方法论：可重放解法编译 vs 现场推理、跨会话经验复用、变体注册表、多模型分工 |
+| ctf-attack-playbook | 攻击方法论总库：攻击点路径穷举、检测器对抗 SOP、爆破纪律、维度切换原则 |
+| dynamic-workflows | 多子代理动态编排脚本：子代理拓扑选择、结果类型化、失败重提 |
+| mission-ledger | 长程任务铁律框架：「模型说完成」与「harness 判完成」分离、双准入判据、防幻觉自证 |
+| focus-chain | 长任务防跑偏约定：任务清单作为事实源、定期回读校准 |
+| evidence-chain | 证据链存证约定：finding.json + 每步 HTTP 包 + 截图 + 复现录像 |
+| target-knowledge | 目标知识库约定：攻击面/指纹/已验证漏洞/失败路径跨会话沉淀 |
+| battle-status | 实时战况查询：流程图/漏洞台账/图形面板 |
+| pentest-report | 渗透报告收尾工作流：证据链 → findings JSON → 中文 docx 报告 |
+
+
 
 <details><summary>yueluo-boost（29 参考文档 + 14 脚本）</summary>
 
