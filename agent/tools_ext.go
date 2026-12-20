@@ -187,7 +187,7 @@ func aliSignRPC(secret string, params map[string]string) string {
 }
 
 func aliBaseParams(ak, action, region, version string) map[string]string {
-	nonce := fmt.Sprintf("%d-%s", time.Now().UnixNano(), os.Getpid())
+	nonce := fmt.Sprintf("%d-%d", time.Now().UnixNano(), os.Getpid())
 	p := map[string]string{
 		"AccessKeyId":      ak,
 		"Action":           action,
