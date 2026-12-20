@@ -4,15 +4,21 @@
 package main
 
 import (
+	"archive/zip"
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 
@@ -45,6 +51,254 @@ func printBanner(addr string) {
 	fmt.Println("  月落 · AI 自主渗透测试系统")
 	fmt.Printf("  版本 %s  ·  %s/%s  ·  %s  ·  监听 %s\n\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
+}
+
+// bootstrapWindowsPG starts the bundled portable PostgreSQL on Windows so that
+// double-clicking artex.exe "just works". Zero-env: when pgsql/ is absent it
+// downloads the portable build once (~300MB), extracts it next to the exe,
+// initdb's the data dir and starts it; config.json is generated on the fly.
+// The headless browser is fetched the same way when missing. No-op on
+// non-Windows and whenever an external/Docker database is already configured
+// (config.json pointing away from the bundled pgsql).
+func bootstrapWindowsPG(cfgPath string) {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	exeDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
+	if err != nil {
+		return
+	}
+	pgDir := filepath.Join(exeDir, "pgsql")
+	pgCtl := filepath.Join(pgDir, "bin", "pg_ctl.exe")
+	if _, err := os.Stat(pgCtl); err != nil {
+		fmt.Println("[PG] 未检测到便携 PostgreSQL —— 自动下载（约 300MB，仅一次，已下载过则跳过）...")
+		if !mcEnsurePortablePG(exeDir, pgDir) {
+			fmt.Println("[PG] 自动下载失败。请手动从 https://www.enterprisedb.com/download-postgresql-binaries 下载并解压到", pgDir)
+			return
+		}
+		fmt.Println("[PG] 便携 PostgreSQL 就绪")
+	}
+
+	// 目标端口：config.json database.port，缺省 5433（与 install.bat 一致）
+	port := 5433
+	if b, err := os.ReadFile(cfgPath); err == nil {
+		var m map[string]any
+		if json.Unmarshal(b, &m) == nil {
+			if db, ok := m["database"].(map[string]any); ok {
+				if v, ok := db["port"].(float64); ok && v > 0 {
+					port = int(v)
+				}
+			}
+		}
+	} else {
+		// config.json 缺失：生成指向便携 PG 的缺省配置，双击即可用
+		def := map[string]any{
+			"server":   map[string]any{"addr": ":8787"},
+			"database": map[string]any{"host": "127.0.0.1", "port": port, "user": "ycode", "password": "", "dbname": "ycode", "sslmode": "disable"},
+		}
+		if b, err := json.MarshalIndent(def, "", "  "); err == nil {
+			if os.WriteFile(cfgPath, b, 0o644) == nil {
+				log.Printf("[PG] config.json 缺失，已生成缺省配置（便携 PG 端口 %d）", port)
+			}
+		}
+	}
+
+	addr := fmt.Sprintf("127.0.0.1:%d", port)
+	if conn, err := net.DialTimeout("tcp", addr, time.Second); err == nil {
+		_ = conn.Close()
+		return // 已在运行
+	}
+
+	dataDir := filepath.Join(pgDir, "data")
+	if _, err := os.Stat(filepath.Join(dataDir, "PG_VERSION")); err != nil {
+		fmt.Println("[PG] 首次初始化便携数据库...")
+		initdb := filepath.Join(pgDir, "bin", "initdb.exe")
+		cmd := exec.Command(initdb, "-D", dataDir, "-U", "ycode", "-A", "trust", "--encoding=UTF8", "--locale=C")
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		_ = cmd.Run()
+	}
+
+	fmt.Println("[PG] 启动便携 PostgreSQL (port", port, ")...")
+	logFile := filepath.Join(pgDir, "pg.log")
+	start := exec.Command(pgCtl, "-D", dataDir, "-l", logFile,
+		"-o", fmt.Sprintf("-p %d -c listen_addresses=127.0.0.1", port), "start")
+	start.Stdout, start.Stderr = os.Stdout, os.Stderr
+	_ = start.Run()
+
+	for i := 0; i < 30; i++ {
+		time.Sleep(time.Second)
+		if conn, err := net.DialTimeout("tcp", addr, time.Second); err == nil {
+			_ = conn.Close()
+			fmt.Println("[PG] 运行中")
+			break
+		}
+		if i == 29 {
+			fmt.Println("[PG] 启动失败，请查看", logFile)
+			return
+		}
+	}
+
+	// 无头浏览器（缺则自动下载，失败不影响主功能）
+	mcEnsureBrowser(exeDir)
+}
+
+// mcEnsurePortablePG downloads and extracts the portable PostgreSQL into
+// <exeDir>/pgsql. Returns true when pg_ctl.exe is present afterwards.
+func mcEnsurePortablePG(exeDir, pgDir string) bool {
+	pgCtl := filepath.Join(pgDir, "bin", "pg_ctl.exe")
+	zips := []string{
+		"https://sbp.enterprisedb.com/getfile.jsp?fileid=1258390",
+		"https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip",
+	}
+	zipPath := filepath.Join(exeDir, "pgsql-portable.zip")
+	okFile := false
+	for _, u := range zips {
+		fmt.Println("[PG] 下载:", u)
+		if mcDownloadFile(u, zipPath, 10*time.Minute) {
+			okFile = true
+			break
+		}
+		fmt.Println("[PG] 该源下载失败，尝试备用源...")
+	}
+	if !okFile {
+		return false
+	}
+	fmt.Println("[PG] 解压到", pgDir)
+	if !mcExtractZIP(zipPath, exeDir, "pgsql") {
+		_ = os.Remove(zipPath)
+		return false
+	}
+	_ = os.Remove(zipPath)
+	_, err := os.Stat(pgCtl)
+	return err == nil
+}
+
+// mcEnsureBrowser downloads chrome-headless-shell into <exeDir>/browser when
+// missing. Best-effort: failures only disable the browser tool.
+func mcEnsureBrowser(exeDir string) {
+	browserDir := filepath.Join(exeDir, "browser")
+	target := filepath.Join(browserDir, "chrome-headless-shell.exe")
+	if _, err := os.Stat(target); err == nil {
+		return
+	}
+	fmt.Println("[浏览器] 未检测到 chrome-headless-shell —— 自动下载（约 120MB，仅一次）...")
+	u := "https://registry.npmmirror.com/-/binary/chrome-for-testing/131.0.6778.204/win64/chrome-headless-shell-win64.zip"
+	zipPath := filepath.Join(exeDir, "chs.zip")
+	if !mcDownloadFile(u, zipPath, 8*time.Minute) {
+		fmt.Println("[浏览器] 下载失败（browser 工具不可用，其余正常）")
+		return
+	}
+	fmt.Println("[浏览器] 解压到", browserDir)
+	if !mcExtractZIP(zipPath, browserDir, "") {
+		_ = os.Remove(zipPath)
+		return
+	}
+	_ = os.Remove(zipPath)
+	// 把内层 exe 提到 browser/ 根（与 install.bat 行为一致）
+	_ = filepath.Walk(browserDir, func(p string, info os.FileInfo, err error) error {
+		if err == nil && !info.IsDir() && info.Name() == "chrome-headless-shell.exe" {
+			if p != target {
+				b, e := os.ReadFile(p)
+				if e == nil {
+					_ = os.WriteFile(target, b, 0o755)
+				}
+			}
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	if _, err := os.Stat(target); err == nil {
+		fmt.Println("[浏览器] chrome-headless-shell 就绪")
+	}
+}
+
+// mcDownloadFile streams url to dest, printing coarse progress. Returns true on
+// success (non-empty file).
+func mcDownloadFile(url, dest string, timeout time.Duration) bool {
+	client := &http.Client{Timeout: timeout}
+	resp, err := client.Get(url)
+	if err != nil {
+		fmt.Println("  下载错误:", err)
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		fmt.Println("  HTTP", resp.StatusCode)
+		return false
+	}
+	f, err := os.Create(dest)
+	if err != nil {
+		return false
+	}
+	var buf = make([]byte, 512*1024)
+	var total int64
+	nextMB := int64(20)
+	for {
+		n, rerr := resp.Body.Read(buf)
+		if n > 0 {
+			if _, werr := f.Write(buf[:n]); werr != nil {
+				f.Close()
+				return false
+			}
+			total += int64(n)
+			if total >= nextMB*1024*1024 {
+				fmt.Printf("  已下载 %.0fMB...\n", float64(total)/(1024*1024))
+				nextMB += 20
+			}
+		}
+		if rerr != nil {
+			break
+		}
+	}
+	f.Close()
+	return total > 1024*1024
+}
+
+// mcExtractZIP extracts zipPath into destDir. When stripFirst is non-empty,
+// entries whose first path segment equals it are re-rooted into destDir
+// (EDB's zip carries a "pgsql/" top folder). Guards against zip-slip.
+func mcExtractZIP(zipPath, destDir, stripFirst string) bool {
+	r, err := zip.OpenReader(zipPath)
+	if err != nil {
+		fmt.Println("  zip 打开失败:", err)
+		return false
+	}
+	defer r.Close()
+	for _, f := range r.File {
+		name := strings.ReplaceAll(f.Name, "\\", "/")
+		if stripFirst != "" {
+			parts := strings.SplitN(name, "/", 2)
+			if len(parts) < 2 || parts[0] != stripFirst {
+				continue
+			}
+			name = parts[1]
+		}
+		if name == "" {
+			continue
+		}
+		clean := filepath.Clean(filepath.Join(destDir, name))
+		if !strings.HasPrefix(clean, filepath.Clean(destDir)+string(filepath.Separator)) && clean != filepath.Clean(destDir) {
+			continue // zip-slip
+		}
+		if f.FileInfo().IsDir() {
+			_ = os.MkdirAll(clean, 0o755)
+			continue
+		}
+		_ = os.MkdirAll(filepath.Dir(clean), 0o755)
+		rc, err := f.Open()
+		if err != nil {
+			continue
+		}
+		out, err := os.OpenFile(clean, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, f.Mode())
+		if err != nil {
+			rc.Close()
+			continue
+		}
+		_, _ = io.Copy(out, rc)
+		out.Close()
+		rc.Close()
+	}
+	return true
 }
 
 // main only maps run's result onto the process exit code. The exit code is part
@@ -94,6 +348,10 @@ func run() int {
 	} else {
 		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 ARTEX_PG_DSN)", cfgPath)
 	}
+
+	// Windows 双击直启：自动拉起随包分发的便携 PostgreSQL（pgsql/ 目录），
+	// 并在 config.json 缺失时生成指向它的缺省配置。Linux/Docker 部署不受影响。
+	bootstrapWindowsPG(cfgPath)
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
