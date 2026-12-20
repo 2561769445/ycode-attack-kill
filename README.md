@@ -8,7 +8,7 @@
 
 *打点绕防 · 内网纵深 · 域攻击 · 无头浏览器 · 情报聚合 · 报告自动化 · 按 host 限速*
 
-**仅供授权测试与学习研究** · [DISCLAIMER.md](DISCLAIMER.md)
+**仅供个人学习参考使用** · 仅供授权测试与学习研究 · [DISCLAIMER.md](DISCLAIMER.md)
 
 </div>
 
