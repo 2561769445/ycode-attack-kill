@@ -49,7 +49,7 @@
 
 ## 月落 v0.4.0 相比原版 ARTEX 0.3.23 新增了什么
 
-### 新增渗透工具（6 个纯 Go，随二进制自带，零外部依赖）
+### 新增渗透工具（7 个纯 Go，随二进制自带，零外部依赖）
 
 | 工具 | 实战场景 |
 |------|----------|
@@ -179,7 +179,7 @@ docker-compose up -d
 
 ---
 
-## 内置工具清单（23 个纯 Go，零外部二进制依赖）
+## 内置工具清单（24 个纯 Go，零外部二进制依赖）
 
 <details><summary>展开完整工具清单</summary>
 
@@ -190,6 +190,7 @@ docker-compose up -d
 | aliyun_ak_check | 云安全 | AK/SK 验证 + ECS/OSS 枚举 |
 | apk_static | 移动端 | jadx 反编译 + 密钥提取 |
 | multicloud_ak_check | 云安全 | 多云 AK/SK 验证（腾讯 TC3/AWS SigV4/华为 SDK-HMAC/火山/Azure SP/GCP JWT）+ 资源枚举 |
+| cyberspace_recon | 测绘 | FOFA/鹰图 Hunter/360 Quake/ZoomEye 资产测绘（设置页配置凭据与开关，未启用平台拒绝查询） |
 | waf_probe | 打点 | 30+ WAF 指纹 + payload 变体 |
 | dir_probe | 侦察 | 目录枚举（走录制代理） |
 | http_login_check | 打点 | HTTP 登录凭据测试 |
