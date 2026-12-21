@@ -151,52 +151,123 @@ func renderRespHead(head string, status int) string {
 }
 
 func burpLightHTML(title, method, rawURL string, status int, reqHead, reqBody, respHead, respBody string) string {
-	// 请求行拆解
-	path, ver := "/", "HTTP/1.1"
-	if parts := strings.SplitN(strings.ReplaceAll(reqHead, "\r\n", "\n"), "\n", 3); len(parts) > 0 {
-		fs := strings.Fields(parts[0])
-		if len(fs) >= 2 {
-			path = fs[1]
+	// ycode 规范：左右双面板（Request 左 / Response 右）、浅色、Raw/Pretty/Hex tab、
+	// 首行语法配色（GET 绿 / POST·PATCH·PUT 橙 / 其他蓝；2xx 绿 / 4xx·5xx 红 / 其他橙）、
+	// 头名蓝头值黑、JSON 敏感字段值橙色、底部标注行。
+	esc := func(s string) string {
+		return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;").Replace(s)
+	}
+	hdrLines := func(head string) string {
+		var sb strings.Builder
+		for _, line := range strings.Split(strings.ReplaceAll(head, "\r\n", "\n"), "\n") {
+			line = strings.TrimRight(line, "\r")
+			if line == "" || strings.HasPrefix(line, "HTTP/") {
+				continue
+			}
+			line = strings.TrimPrefix(line, method+" ")
+			if m := hdrNameRe.FindStringSubmatch(line); m != nil {
+				sb.WriteString(`<span class="hn">` + esc(m[1]) + `</span>:` + esc(m[2]) + "\n")
+			} else {
+				sb.WriteString(esc(line) + "\n")
+			}
 		}
-		if len(fs) >= 3 {
-			ver = fs[2]
+		return sb.String()
+	}
+	reqLine := func() string {
+		p, v := "/", "HTTP/1.1"
+		if parts := strings.SplitN(strings.ReplaceAll(reqHead, "\r\n", "\n"), "\n", 2); len(parts) > 0 {
+			fs := strings.Fields(parts[0])
+			if len(fs) >= 2 {
+				p = fs[1]
+			}
+			if len(fs) >= 3 {
+				v = fs[2]
+			}
 		}
+		return `<span class="m-` + strings.ToLower(method) + `">` + esc(method) + `</span> <span class="path">` + esc(p) + `</span> <span class="ver">` + esc(v) + `</span>`
+	}
+	respLine := func() string {
+		cls := "sc-ok"
+		if status >= 400 {
+			cls = "sc-err"
+		} else if status >= 300 {
+			cls = "sc-warn"
+		}
+		return `<span class="proto">HTTP/1.1</span> <span class="` + cls + `">` + strconv.Itoa(status) + `</span>`
+	}
+	hotJSON := func(body string) string {
+		if !strings.HasPrefix(strings.TrimSpace(body), "{") && !strings.HasPrefix(strings.TrimSpace(body), "[") {
+			return ""
+		}
+		var sb strings.Builder
+		re := regexp.MustCompile(`"([^"]*(?:code|msg|token|role|admin|amount|flag|uid|order|pass|debug|verified|content|phone|owner|used|status)[^"]*)"` + strings.Repeat(``, 0) + `\s*:\s*"([^"]*)"`)
+		for _, line := range strings.Split(body, "\n") {
+			t := strings.TrimSpace(line)
+			if t == "" {
+				continue
+			}
+			sb.WriteString(esc(line) + "\n")
+			if matches := re.FindAllStringSubmatch(t, 6); matches != nil {
+				for _, m := range matches {
+					sb.WriteString(`<span class="hot">  "` + esc(m[1]) + `": "` + esc(m[2]) + `"</span>` + "\n")
+				}
+			}
+		}
+		return sb.String()
+	}
+	reqBodyHTML := func() string {
+		if strings.TrimSpace(reqBody) == "" {
+			return ""
+		}
+		return `
+` + esc(reqBody)
+	}
+	respBodyHTML := func() string {
+		if strings.TrimSpace(respBody) == "" {
+			return ""
+		}
+		hot := hotJSON(respBody)
+		if hot != "" {
+			return "\n" + hot
+		}
+		return "\n" + esc(respBody)
+	}
+	statusCls := "sc-ok"
+	if status >= 400 {
+		statusCls = "sc-err"
+	} else if status >= 300 {
+		statusCls = "sc-warn"
 	}
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;background:#dfe3ea;font:13px/1.5 "DejaVu Sans Mono","Consolas","Courier New",monospace;color:#1c2733}
-.win{margin:14px;border:1px solid #9aa2b1;border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(30,40,60,.18)}
-.titlebar{background:#414756;color:#f2f4f8;font-family:"Segoe UI",Arial,sans-serif;font-size:15px;font-weight:600;padding:9px 16px}
-.tabs{background:#cdd2dd;padding:8px 14px 0;font-family:"Segoe UI",Arial,sans-serif}
-.tab{display:inline-block;background:#f7f8fa;border:1px solid #9aa2b1;border-bottom:none;border-radius:6px 6px 0 0;padding:6px 22px;font-weight:700;color:#2d3540}
-.meta{font-family:"Segoe UI",Arial,sans-serif;font-size:12px;color:#4a5568;padding:8px 14px;background:#eef0f4;border-bottom:1px solid #c3c9d4;word-break:break-all}
-.pane{background:#fdfdfe;border-top:1px solid #c3c9d4;padding:12px 16px;white-space:pre-wrap;word-break:break-all;min-height:60px}
-.label{font-family:"Segoe UI",Arial,sans-serif;font-weight:700;font-size:12px;color:#5b6472;background:#eef0f4;padding:6px 14px;border-top:1px solid #c3c9d4}
-.method{color:#c0392b;font-weight:700}.path{color:#1a5276;font-weight:600}.ver{color:#7f8c8d}
-.hdr-n{color:#1155cc;font-weight:600}.hdr-v{color:#2f3640}
-.status-ok{color:#1e8449;font-weight:700}.status-err{color:#c0392b;font-weight:700}
-.body-h{color:#6e7686}
+body{margin:0;background:#f5f5f5;font:15px/1.5 "DejaVu Sans Mono","Consolas","Courier New",monospace;color:#171717}
+.wrap{display:flex;gap:24px;padding:24px}
+.pane{flex:1;background:#fff;border:1px solid #d4d4d4;height:1180px;overflow:hidden}
+.tabs{background:#d9d9d9;border-bottom:1px solid #d4d4d4;padding:7px 10px 0;font-family:"Segoe UI",Arial,sans-serif;font-size:14px}
+.tab{display:inline-block;background:#fff;border:1px solid #d4d4d4;border-bottom:none;padding:5px 22px;font-weight:600;color:#171717}
+.tab2{display:inline-block;padding:6px 22px;color:#6e6e6e}
+.side{float:right;color:#6e6e6e;font-weight:400;padding:6px 4px}
+.req-line,.resp-line{padding:8px 16px;white-space:pre-wrap}
+.hn{color:#1a3e6e;font-weight:600}.hv{color:#171717}
+.m-get{color:#1c7a30;font-weight:700}.m-post,.m-patch,.m-put{color:#c47400;font-weight:700}.m-delete{color:#c42020;font-weight:700}
+.proto{color:#0050a0;font-weight:700}.sc-ok{color:#1c7a30;font-weight:700}.sc-err{color:#c42020;font-weight:700}.sc-warn{color:#c47400;font-weight:700}
+.bodytext{color:#171717}.hot{color:#963c00;padding-left:18px}
+.note{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;color:#6e6e6e;padding:4px 24px;word-break:break-all}
 </style></head><body>
-<div class="win"><div class="titlebar">Burp Suite — Repeater</div>
-<div class="tabs"><span class="tab">` + escapeHTMLText(title) + `</span></div>
-<div class="meta">目标: ` + escapeHTMLText(rawURL) + `</div>
-<div class="label">请求 (Request)</div>
-<div class="pane">` + renderReqHead(reqHead, method, path, ver) + (func() string {
-		if strings.TrimSpace(reqBody) != "" {
-			return "\n" + `<span class="body-h">— 请求正文 —</span>` + "\n" + escapeHTMLText(reqBody)
-		}
-		return ""
-	})() + `</div>
-<div class="label">响应 (Response)</div>
-<div class="pane">` + renderRespHead(respHead, status) + (func() string {
-		if strings.TrimSpace(respBody) != "" {
-			return "\n" + `<span class="body-h">— 响应正文 —</span>` + "\n" + escapeHTMLText(respBody)
-		}
-		return ""
-	})() + `</div>
-</div></body></html>`
+<div class="wrap">
+<div class="pane"><div class="tabs"><span class="tab">Raw</span><span class="tab2">Pretty</span><span class="tab2">Hex</span><span class="side">Request</span></div>
+<div class="req-line">` + reqLine() + `</div>
+<div class="req-line">` + hdrLines(reqHead) + `</div>
+<div class="req-line bodytext">` + reqBodyHTML() + `</div>
+</div>
+<div class="pane"><div class="tabs"><span class="tab2">Pretty</span><span class="tab">Raw</span><span class="tab2">Hex</span><span class="side">Response</span></div>
+<div class="resp-line">` + respLine() + `</div>
+<div class="resp-line">` + hdrLines(respHead) + `</div>
+<div class="resp-line bodytext">` + respBodyHTML() + `</div>
+</div>
+</div>
+<div class="note">` + esc(title) + ` — ` + esc(method) + ` ` + esc(rawURL) + `</div>
+</body></html>`
 }
-
-// ---------- chrome 截图 ----------
 
 func (s *Server) resolveReportChrome() string {
 	if exe, err := os.Executable(); err == nil {
@@ -247,7 +318,7 @@ func (s *Server) burpShot(snap db.TrafficEvidenceSnapshot, reqBody, respBody str
 	defer cancel()
 	cmd := exec.CommandContext(ctx, chrome,
 		"--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-		"--screenshot="+pngPath, "--window-size=1200,900",
+		"--screenshot="+pngPath, "--window-size=2280,1280",
 		"file://"+filepath.ToSlash(htmlPath))
 	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
 	if err := cmd.Run(); err != nil {

@@ -29,8 +29,16 @@ func (s *Server) findingsReport(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// ---- 选取 findings：复用导出的 scope/ids/filter 语义 ----
+	// YCode 二开：带 task/task_id 参数时强制按任务过滤（Word 报告按任务导出）
 	var ids []int64
 	var filter db.FindingFilter
+	filter = findingFilterFromQuery(q)
+	if t := strings.TrimSpace(q.Get("task")); t != "" {
+		filter.TaskID = t
+	}
+	if t := strings.TrimSpace(q.Get("task_id")); t != "" {
+		filter.TaskID = t
+	}
 	switch q.Get("scope") {
 	case "selected":
 		for _, part := range strings.Split(q.Get("ids"), ",") {

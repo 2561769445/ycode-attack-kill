@@ -706,7 +706,10 @@ export const api = {
     taskId?: string;
   }) => {
     const p = new URLSearchParams({ format: opts.format, scope: opts.scope });
-    if (opts.taskId) p.set("task", opts.taskId);
+    if (opts.taskId) {
+      p.set("task", opts.taskId);
+      p.set("task_id", opts.taskId);
+    }
     if (opts.scope === "selected") {
       p.set("ids", (opts.ids ?? []).join(","));
     } else if (opts.scope === "filtered" && opts.filters) {

@@ -39,7 +39,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
   async function exportWord() {
     setExporting(true);
     try {
-      await api.exportPentestReport({ format: "docx", scope: "all", taskId });
+      await api.exportPentestReport({ format: "docx", scope: "filtered", taskId });
       toast.success("Word 报告已导出（每步含数据包与 Burp 截图）");
     } catch (e) {
       toast.error(`导出失败：${(e as Error).message}`);
