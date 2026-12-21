@@ -60,6 +60,13 @@
 | **multicloud_ak_check** | 多云 AK/SK 有效性验证：腾讯云 TC3 / AWS SigV4 / 华为 SDK-HMAC / 火山引擎 / Azure 服务主体 / GCP 服务账号（JWT RS256），验证 + 资源枚举（CVM/S3/订阅/项目）。**六家云凭据一次验清** |
 | **kev_epss_monitor** | CISA KEV 在野利用目录 + FIRST EPSS 利用概率 + NVD 近 30 天新披露——一次命令三源台账。**时间轴追新：确保新披露的洞不被漏掉** |
 
+### Word 报告导出（每步带数据包与 Burp 截图）
+
+任务详情 → 报告 → 「导出 Word 报告」一键下载 .docx 渗透报告。与常见"只有最后一步有截图"的
+导出不同，月落的报告**每个验证步骤都自带**：完整 HTTP 请求/响应数据包（头 + 正文预览）+
+按 Burp Suite Repeater 浅色主题渲染的截图（由随包分发的 chrome-headless-shell 服务端渲染，
+无需本机安装 Burp）。导出为纯标准库实现，零外部依赖，即时生效。
+
 ### 新增引擎能力
 
 | 能力 | 说明 |
