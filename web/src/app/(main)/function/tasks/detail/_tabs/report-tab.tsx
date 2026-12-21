@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { CheckIcon, CopyIcon, FileTextIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, FileDownIcon, FileTextIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
@@ -15,6 +15,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [report, setReport] = React.useState<string>("");
   const [loading, setLoading] = React.useState(true);
   const [copied, setCopied] = React.useState(false);
+  const [exporting, setExporting] = React.useState(false);
 
   React.useEffect(() => {
     let active = true;
@@ -34,6 +35,18 @@ export function ReportTab({ taskId }: { taskId: string }) {
       active = false;
     };
   }, [taskId]);
+
+  async function exportWord() {
+    setExporting(true);
+    try {
+      await api.exportPentestReport({ format: "docx", scope: "all", taskId });
+      toast.success("Word 报告已导出（每步含数据包与 Burp 截图）");
+    } catch (e) {
+      toast.error(`导出失败：${(e as Error).message}`);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function copy() {
     if (!report) return;
@@ -77,6 +90,15 @@ export function ReportTab({ taskId }: { taskId: string }) {
           <FileTextIcon className="size-4" /> 渗透测试报告（Markdown）
         </CardTitle>
         <div className="flex gap-2">
+          <Button
+            size="sm"
+            onClick={exportWord}
+            disabled={exporting}
+            className="gap-1"
+          >
+            <FileDownIcon className="size-4" />
+            {exporting ? "导出中…" : "导出 Word 报告"}
+          </Button>
           {report && (
             <Button size="sm" variant="outline" onClick={copy}>
               {copied ? <CheckIcon /> : <CopyIcon />} 复制

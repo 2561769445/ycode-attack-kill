@@ -23,7 +23,7 @@ func (s *Server) findingsReport(w http.ResponseWriter, r *http.Request) {
 	if format == "" {
 		format = "html"
 	}
-	if format != "md" && format != "html" {
+	if format != "md" && format != "html" && format != "docx" {
 		writeErr(w, 400, "bad format: "+format+" (支持 md/html)")
 		return
 	}
@@ -115,5 +115,12 @@ func (s *Server) findingsReport(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="pentest-report-%s.html"`, stamp))
 		_, _ = w.Write([]byte(report.PentestHTML(in)))
+	case "docx":
+		// YCode 二开：Word 报告 —— 每个漏洞的每个步骤都带 HTTP 数据包与 Burp 浅色截图
+		steps := s.collectSteps(r.Context(), fs)
+		data := PentestDocx(in, steps)
+		w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="pentest-report-%s.docx"`, stamp))
+		_, _ = w.Write(data)
 	}
 }

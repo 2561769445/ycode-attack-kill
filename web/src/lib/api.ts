@@ -699,7 +699,7 @@ export const api = {
   // findings 渲染成一份可交付报告（执行摘要+风险统计+漏洞详情含复现+资产清单）。
   // format=md|html；带任务上下文时后端取任务名/描述/目标作为报告封面信息。
   exportPentestReport: async (opts: {
-    format: "md" | "html";
+    format: "md" | "html" | "docx";
     scope: "filtered" | "all" | "selected";
     filters?: Omit<FindingQuery, "page" | "pageSize">;
     ids?: string[];
