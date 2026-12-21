@@ -232,12 +232,6 @@ func burpLightHTML(title, method, rawURL string, status int, reqHead, reqBody, r
 		}
 		return "\n" + esc(respBody)
 	}
-	statusCls := "sc-ok"
-	if status >= 400 {
-		statusCls = "sc-err"
-	} else if status >= 300 {
-		statusCls = "sc-warn"
-	}
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
 body{margin:0;background:#f5f5f5;font:15px/1.5 "DejaVu Sans Mono","Consolas","Courier New",monospace;color:#171717}
 .wrap{display:flex;gap:24px;padding:24px}
