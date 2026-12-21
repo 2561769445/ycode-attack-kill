@@ -378,6 +378,7 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 	// phase, Bash is hidden via Settlement.DisabledTools (no local gating needed).
 	base := append(append(append(tsx.WorkerTools(), tsx.BrowserTool()), subdomainEnumTool()), aliyunAKTool())
 	base = append(base, apkStaticTool())
+	base = append(base, multiCloudAKTool())
 	base = append(base, cyberspaceReconTool())
 	base = append(base, w.extraTools...)
 	// worker 刻意不给 MultiEdit/Glob/Grep：文件精改用 Edit、检索走 Bash(grep/find)，
