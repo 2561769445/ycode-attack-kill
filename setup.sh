@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
 done
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-BIN="$HERE/artex"
+BIN="$HERE/yueluo"
 DEST=/root/ycode
 
 [ -x "$BIN" ] || { echo "[!] 找不到 $BIN（请在解压目录里运行）"; exit 1; }
@@ -73,7 +73,7 @@ echo
 
 echo "===[3/5] 部署文件到 $DEST ==="
 mkdir -p "$DEST/skills" "$DEST/data"
-install -m 755 "$BIN" "$DEST/artex"
+install -m 755 "$BIN" "$DEST/yueluo"
 [ -f "$HERE/start.sh" ] && install -m 755 "$HERE/start.sh" "$DEST/start.sh"
 [ -d "$HERE/skills" ] && cp -r "$HERE/skills/." "$DEST/skills/"
 if [ "$existed" = 1 ] && [ -f "$DEST/config.json" ]; then
@@ -133,7 +133,7 @@ else
 fi
 
 echo "===[4/5] 启动服务 ==="
-pkill -TERM -x artex 2>/dev/null && sleep 3 || true
+pkill -TERM -x yueluo 2>/dev/null && sleep 3 || true
 cd "$DEST"
 (setsid nohup ./start.sh > ycode-run.log 2>&1 &)
 echo -n "  等待服务就绪 "
@@ -170,7 +170,7 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 SQL
     if [ "${GATE_OK:-0}" = 1 ]; then
         GATE_NOTE="已开启（凭据见下方）"
-        pkill -TERM -x artex 2>/dev/null && sleep 3 || true
+        pkill -TERM -x yueluo 2>/dev/null && sleep 3 || true
         cd "$DEST"
         (setsid nohup ./start.sh > ycode-run.log 2>&1 &)
         echo -n "  重启服务加载门禁 "
@@ -213,7 +213,7 @@ echo
 echo "  ▸ 日常运维"
 echo "    进程被杀/想重启 : cd $DEST && ./start.sh   （或 bash start.sh）"
 echo "    查看日志        : tail -f $DEST/ycode-run.log"
-echo "    停止            : pkill -TERM -x artex"
+echo "    停止            : pkill -TERM -x yueluo"
 echo "    数据库          : docker 容器 ycode-pg（restart unless-stopped，开机自启）"
 echo "    数据/配置       : $DEST/config.json + $DEST/data/"
 echo

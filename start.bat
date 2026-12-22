@@ -5,7 +5,7 @@ color 0B
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-set "BIN=artex.exe"
+set "BIN=yueluo.exe"
 if not exist "%BIN%" (
     echo [!] 找不到 %BIN%
     pause & exit /b 1

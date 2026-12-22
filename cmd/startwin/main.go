@@ -1,5 +1,5 @@
 // Command startwin is the Windows double-click launcher for 月落 YUELuo.
-// It runs artex.exe from the same directory (which auto-starts the bundled
+// It runs yueluo.exe from the same directory (which auto-starts the bundled
 // portable PostgreSQL), forwards arguments, and pauses before exit so the
 // console window stays readable when launched from Explorer.
 package main
@@ -19,9 +19,9 @@ func main() {
 		return
 	}
 	dir := filepath.Dir(exe)
-	artex := filepath.Join(dir, "artex.exe")
+	artex := filepath.Join(dir, "yueluo.exe")
 	if _, err := os.Stat(artex); err != nil {
-		fmt.Println("找不到 artex.exe：", artex)
+		fmt.Println("找不到 yueluo.exe：", artex)
 		wait()
 		return
 	}
