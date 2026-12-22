@@ -11,7 +11,9 @@ func TestMultiCloudFakeSmoke(t *testing.T) {
 		name string
 		run  func() map[string]any
 	}{
-		{"tencent", func() map[string]any { return mcTencent("AKIDFAKEFAKEFAKE0000", "fake-secret-0000", "ap-guangzhou", true, 5) }},
+		{"tencent", func() map[string]any {
+			return mcTencent("AKIDFAKEFAKEFAKE0000", "fake-secret-0000", "ap-guangzhou", true, 5)
+		}},
 		{"aws", func() map[string]any { return mcAWS("AKIAFAKEFAKEFAKE0000", "fake-secret-0000", "us-east-1", true, 5) }},
 		{"huawei", func() map[string]any { return mcHuawei("fake-ak-0000", "fake-secret-0000", "cn-north-4", "", false, 5) }},
 		{"volcengine", func() map[string]any { return mcVolc("fake-ak-0000", "fake-secret-0000", "cn-beijing", false, 5) }},

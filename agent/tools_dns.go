@@ -56,7 +56,7 @@ func (t *ToolSet) subdomainProbe() actool.CoreTool {
 		"(攻击面清点)主动子域枚举：内置约 200 常见子域字典(admin/api/jenkins/oa/gitlab/db/jump…)做 DNS 解析，带泛解析检测(随机子域可解析→自动标注并按 IP 聚类去噪)。支持 resolver 指定内网 DNS(如 10.0.0.53:53)或留空用系统解析——内网场景指向内网 DNS 可枚举内部域名。命中的子域应登记 insert_assets(type=subdomain，父域为 root_domain)。",
 		obj(map[string]any{
 			"domain": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "要枚举的根域，如 example.com 或 internal.corp(不要带 scheme/路径)。",
 			},
 			"words": map[string]any{
@@ -68,7 +68,7 @@ func (t *ToolSet) subdomainProbe() actool.CoreTool {
 				"description": "字典预设：common200(默认,内置约 200 常见前缀) / none(只用显式 words)。",
 			},
 			"resolver": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "DNS 解析器 host:port(可选，如 10.0.0.53:53 或 8.8.8.8:53)；留空用系统默认解析。",
 			},
 			"timeout_ms": map[string]any{

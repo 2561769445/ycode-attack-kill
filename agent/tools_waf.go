@@ -217,15 +217,15 @@ func (t *ToolSet) wafProbe() actool.CoreTool {
 		"(打点/WAF)对目标注入点做 WAF 指纹识别 + payload 变形穿透测试：①发原始 payload 建立拦截基线，按响应特征识别 WAF/CDN（Cloudflare/阿里云盾/安全狗/宝塔/ModSecurity/加速乐等）②自动生成系统性变体（URL 编码/双编码/大小写混淆/注释插入/空白替换/HPP 参数污染/XFF 与 X-Original-URL 头欺骗/搜索引擎 UA 等 ≤40 个）③以【放行基线 vs 拦截基线 vs 变体响应】差分判定哪些变体穿透。用法：url 中用 {PAYLOAD} 占位（或 param 指定参数名），payload 传要测的原始载荷。命中变体=可用的绕过手法（立即用于后续利用并 report_finding 附证据）；全部被拦=该 payload 思路受阻（换 payload 类别再试，不是放弃）。温和探测：串行+间隔。",
 		obj(map[string]any{
 			"url": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "目标 URL，把注入点写成 {PAYLOAD} 占位，如 http://t/api/search?q={PAYLOAD} ；不用占位时须传 param。",
 			},
 			"payload": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "原始测试载荷，如 \"1' OR '1'='1\" 或 <script>alert(1)</script> ——变体由它自动生成。",
 			},
 			"param": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "按参数名注入(覆盖该查询参数)，与 {PAYLOAD} 占位二选一；HPP 变体依赖它。",
 			},
 			"method": map[string]any{
@@ -422,16 +422,16 @@ func (t *ToolSet) wafProbe() actool.CoreTool {
 			_ = blockedSignals
 
 			out := map[string]any{
-				"url":               rawURL,
-				"payload":           payload,
-				"clean_baseline":    map[string]any{"status": cStatus, "len": cLen, "waf_signals": cleanHits},
-				"blocked_baseline":  map[string]any{"status": bStatus, "len": bLen, "waf_signals": bFp},
-				"waf_fingerprint":   wafName,
-				"intercepted":       blocked,
-				"variant_count":     len(results),
-				"results":           results,
-				"passed_variants":   passed,
-				"note":              "hit=穿透嫌疑(状态码与放行基线一致)——立即用该变体继续利用并保留证据；无 WAF 时(intercepted=false)无需绕过",
+				"url":              rawURL,
+				"payload":          payload,
+				"clean_baseline":   map[string]any{"status": cStatus, "len": cLen, "waf_signals": cleanHits},
+				"blocked_baseline": map[string]any{"status": bStatus, "len": bLen, "waf_signals": bFp},
+				"waf_fingerprint":  wafName,
+				"intercepted":      blocked,
+				"variant_count":    len(results),
+				"results":          results,
+				"passed_variants":  passed,
+				"note":             "hit=穿透嫌疑(状态码与放行基线一致)——立即用该变体继续利用并保留证据；无 WAF 时(intercepted=false)无需绕过",
 			}
 			switch {
 			case !blocked:

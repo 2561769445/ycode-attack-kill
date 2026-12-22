@@ -83,11 +83,12 @@ func chatWorkDirSpec(workDir string) string {
 
 // chatSystem renders the DB-managed prompt body for agentKey. Custom agents have
 // no per-key in-code default, so DefaultAssistantPrompt is the render fallback.
-// The 独立渗透 agent additionally gets the code-owned intranet playbook (YCode).
+// The 独立渗透 agent additionally gets the code-owned intranet playbook + skill
+// playbook (YCode).
 func chatSystem(agentKey, dataDir, workDir string) string {
 	s := renderSystem(agentKey, DefaultAssistantPrompt, chatVars{DataDir: dataDir, Now: nowStr()}) + chatWorkDirSpec(workDir)
 	if agentKey == "pentest" {
-		s += intranetPlaybookPentest() + thoroughPentest()
+		s += intranetPlaybookPentest() + skillPlaybookPentest() + thoroughPentest()
 	}
 	return s
 }

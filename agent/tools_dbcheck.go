@@ -97,7 +97,7 @@ func (t *ToolSet) dbCheck() actool.CoreTool {
 				"type": "integer", "description": "端口；留空按引擎默认(redis 6379/mysql 3306/postgres 5432)。",
 			},
 			"credentials": map[string]any{
-				"type": "array",
+				"type":        "array",
 				"description": "凭据组合(≤5)：[{\"username\":\"root\",\"password\":\"...\"}]；redis 的 username 留空；组合留空+engine=redis 时只做未授权检测。",
 				"items": map[string]any{
 					"type": "object",
@@ -197,10 +197,10 @@ func (t *ToolSet) dbCheck() actool.CoreTool {
 
 			// ---- mysql / postgres ----
 			type credResult struct {
-				Username string `json:"username"`
-				Verdict  string `json:"verdict"` // ok / auth_failed / error
-				Detail   string `json:"detail,omitempty"`
-				Version  string `json:"version,omitempty"`
+				Username  string   `json:"username"`
+				Verdict   string   `json:"verdict"` // ok / auth_failed / error
+				Detail    string   `json:"detail,omitempty"`
+				Version   string   `json:"version,omitempty"`
 				Databases []string `json:"databases,omitempty"`
 			}
 			results := []credResult{}

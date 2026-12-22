@@ -377,7 +377,7 @@ func (t *ToolSet) smbCheck() actool.CoreTool {
 				"type": "string", "description": "目标主机(IP 或域名)。",
 			},
 			"credentials": map[string]any{
-				"type": "array",
+				"type":        "array",
 				"description": "凭据组合(≤5)：[{\"domain\":\"CORP\",\"username\":\"admin\",\"password\":\"...\"}]。domain 可空(默认按 host/workgroup)。留空=只做匿名探测。",
 				"items": map[string]any{
 					"type": "object",
@@ -451,9 +451,9 @@ func (t *ToolSet) smbCheck() actool.CoreTool {
 				dialect = uint32(binary.LittleEndian.Uint16(neg.body[4:6]))
 			}
 			out["negotiate"] = map[string]any{
-				"status":    smbStatusText[neg.status],
-				"dialect":   fmt.Sprintf("0x%04x", dialect),
-				"signing":   neg.status == smbStatusSuccess,
+				"status":  smbStatusText[neg.status],
+				"dialect": fmt.Sprintf("0x%04x", dialect),
+				"signing": neg.status == smbStatusSuccess,
 			}
 			if neg.status != smbStatusSuccess {
 				out["verdict"] = "SMB2 协商未成功(状态 " + smbStatusText[neg.status] + ")，终止"
@@ -496,10 +496,10 @@ func (t *ToolSet) smbCheck() actool.CoreTool {
 
 			// ---- ③ 凭据验证（每组合独立连接，避免会话状态串扰）----
 			type credResult struct {
-				Username string `json:"username"`
-				Domain   string `json:"domain,omitempty"`
-				Verdict  string `json:"verdict"` // ok / wrong_password / no_such_user / disabled / locked_out / denied / error
-				Detail   string `json:"detail,omitempty"`
+				Username string           `json:"username"`
+				Domain   string           `json:"domain,omitempty"`
+				Verdict  string           `json:"verdict"` // ok / wrong_password / no_such_user / disabled / locked_out / denied / error
+				Detail   string           `json:"detail,omitempty"`
 				Shares   []map[string]any `json:"shares,omitempty"`
 			}
 			verdictFromStatus := func(st uint32) (string, string) {

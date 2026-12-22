@@ -24,12 +24,12 @@ import (
 
 // uacFlags AD userAccountControl 关键标志位。
 const (
-	uacAccountDisable    = 0x0002
-	uacLockout           = 0x0010
-	uacDontReqPreauth    = 0x400000 // 不需要 Kerberos 预认证 → AS-REP 可烤
-	uacPasswordExpired   = 0x800000
-	uacTrustedForDeleg   = 0x80000
-	uacDontExpirePasswd  = 0x10000
+	uacAccountDisable     = 0x0002
+	uacLockout            = 0x0010
+	uacDontReqPreauth     = 0x400000 // 不需要 Kerberos 预认证 → AS-REP 可烤
+	uacPasswordExpired    = 0x800000
+	uacTrustedForDeleg    = 0x80000
+	uacDontExpirePasswd   = 0x10000
 	uacServerTrustAccount = 0x2000 // 域控机器账号
 	uacWorkstationAccount = 0x1000
 )

@@ -10,8 +10,10 @@ import (
 )
 
 // startLoginServer 模拟一个典型登录站点：
-//   GET  /login          → HTML 表单(user/pass 字段, action=/api/login, POST)
-//   POST /api/login      → admin/admin123 → 302 /home；否则 200 +「用户名或密码错误」
+//
+//	GET  /login          → HTML 表单(user/pass 字段, action=/api/login, POST)
+//	POST /api/login      → admin/admin123 → 302 /home；否则 200 +「用户名或密码错误」
+//
 // lockoutAfter>0 时，第 lockoutAfter 次 POST 起返回 429(测试防锁定中止)。
 func startLoginServer(t *testing.T, lockoutAfter int) *httptest.Server {
 	t.Helper()

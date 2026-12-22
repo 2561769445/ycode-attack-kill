@@ -76,7 +76,7 @@ func (t *ToolSet) dirProbe() actool.CoreTool {
 		"(细致摸底)对单个 Web 根(如 http://10.0.1.5:8080)并发做敏感路径/管理面/信息泄露面的只读 GET 探测：管理后台、.git/.env/.svn、actuator/druid/swagger、备份与压缩包、配置与日志文件等(默认 sensitive 预集约 150 条)。返回非 404 的命中(状态码/长度/跳转/标题)，401/403 也算「存在但受限」。用于每个 Web 目标动手利用前的最小清点(严审深挖条令第 5 条)；命中的路径应登记 insert_assets(type=endpoint)。流量默认经录制代理留痕。",
 		obj(map[string]any{
 			"base_url": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "Web 根地址，含 scheme 与端口，如 http://10.0.1.5:8080 或 https://target.example.com(结尾不要带路径斜杠)",
 			},
 			"paths": map[string]any{
@@ -92,7 +92,7 @@ func (t *ToolSet) dirProbe() actool.CoreTool {
 				"description": "单请求超时毫秒(1000..15000)。",
 			},
 			"proxy": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "HTTP 代理地址(可选，如 http://127.0.0.1:8788)；留空默认走本任务录制代理(若有)。",
 			},
 		}, "base_url"),
@@ -160,13 +160,13 @@ func (t *ToolSet) dirProbe() actool.CoreTool {
 			sort.Strings(paths)
 
 			type hit struct {
-				Path    string `json:"path"`
-				Status  int    `json:"status"`
-				Len     int64  `json:"len"`
-				Title   string `json:"title,omitempty"`
-				Loc     string `json:"location,omitempty"`
-				Note    string `json:"note,omitempty"`
-				Err     string `json:"error,omitempty"`
+				Path   string `json:"path"`
+				Status int    `json:"status"`
+				Len    int64  `json:"len"`
+				Title  string `json:"title,omitempty"`
+				Loc    string `json:"location,omitempty"`
+				Note   string `json:"note,omitempty"`
+				Err    string `json:"error,omitempty"`
 			}
 			hits := make([]hit, 0, 32)
 			errCount := 0

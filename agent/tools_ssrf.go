@@ -25,10 +25,10 @@ var ssrfDefaultTargets = []string{
 	"http://127.0.0.1:3306/", "http://127.0.0.1:6379/", "http://127.0.0.1:8080/",
 	"http://127.0.0.1:8000/", "http://127.0.0.1:8888/", "http://127.0.0.1:9000/",
 	"http://127.0.0.1:27017/", "http://localhost/",
-	"http://169.254.169.254/latest/meta-data/",   // AWS/GCP 元数据
-	"http://100.100.100.200/latest/meta-data/",   // 阿里云元数据
-	"http://metadata.google.internal/",           // GCP
-	"http://192.168.1.1/",                        // 内网网关代表
+	"http://169.254.169.254/latest/meta-data/", // AWS/GCP 元数据
+	"http://100.100.100.200/latest/meta-data/", // 阿里云元数据
+	"http://metadata.google.internal/",         // GCP
+	"http://192.168.1.1/",                      // 内网网关代表
 }
 
 func (t *ToolSet) ssrfProbe() actool.CoreTool {
@@ -36,11 +36,11 @@ func (t *ToolSet) ssrfProbe() actool.CoreTool {
 		"(SSRF 差分探测)对疑似 SSRF 参数做系统性验证：把回环/内网/云元数据目标逐个注入指定参数(默认目标集 ~16 条)，以【响应差分】判定服务端是否发起了请求——状态码/长度/时延/跳转 与基线(不可达域名)的显著差异即证据。用法：url 里用 {SSRF} 占位(任意位置的查询参数或 POST 体皆可)，或用 param 指定查询参数名。发现差异命中后：内网端口差异→「存在 SSRF，可探测内网端口」；元数据命中→高危(云凭据泄露面)，立即 report_finding。参数来源提示：url/fetch/link/source/target/image/file 等名字的参数、导出/代理/预览/webhook 类功能是 SSRF 高发区。",
 		obj(map[string]any{
 			"url": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "目标接口 URL，把要注入的参数值写成 {SSRF} 占位，如 http://t/api/proxy?url={SSRF} ；不用占位时须传 param。",
 			},
 			"param": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "按参数名注入(追加/覆盖该查询参数)，与 {SSRF} 占位二选一。",
 			},
 			"method": map[string]any{
@@ -48,7 +48,7 @@ func (t *ToolSet) ssrfProbe() actool.CoreTool {
 				"description": "HTTP 方法：GET(默认)/POST。",
 			},
 			"post_body": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "POST 时的请求体模板(可含 {SSRF} 占位)，默认 application/x-www-form-urlencoded。",
 			},
 			"targets": map[string]any{
@@ -60,7 +60,7 @@ func (t *ToolSet) ssrfProbe() actool.CoreTool {
 				"description": "目标预设：standard(默认,回环+云元数据+内网网关代表) / none(只用显式 targets)。",
 			},
 			"headers": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "附加请求头，每行 'Key: Value'（如需要认证的接口）。",
 			},
 			"timeout_ms": map[string]any{
@@ -244,12 +244,12 @@ func (t *ToolSet) ssrfProbe() actool.CoreTool {
 			}
 
 			out := map[string]any{
-				"url":      rawURL,
-				"method":   method,
-				"baseline": map[string]any{"payload": baselinePayload, "status": bStatus, "len": bLen, "ms": bMs, "location": bLoc},
-				"probed":   len(probes),
+				"url":       rawURL,
+				"method":    method,
+				"baseline":  map[string]any{"payload": baselinePayload, "status": bStatus, "len": bLen, "ms": bMs, "location": bLoc},
+				"probed":    len(probes),
 				"hit_count": hits,
-				"probes":   probes,
+				"probes":    probes,
 			}
 			if hits > 0 {
 				out["verdict"] = fmt.Sprintf("存在 %d 个差分命中——SSRF 疑似成立，按命中目标类型定性(内网端口探测/元数据=高危)并 report_finding", hits)

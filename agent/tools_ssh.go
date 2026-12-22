@@ -30,7 +30,7 @@ func (t *ToolSet) sshCheck() actool.CoreTool {
 				"type": "integer", "default": 22, "description": "SSH 端口。",
 			},
 			"credentials": map[string]any{
-				"type": "array",
+				"type":        "array",
 				"description": "凭据组合(≤10)：[{\"username\":\"root\",\"password\":\"...\"}] 或 {\"username\":\"ubuntu\",\"private_key\":\"-----BEGIN ...-----\"}。password 与 private_key 二选一。",
 				"items": map[string]any{
 					"type": "object",
@@ -51,9 +51,9 @@ func (t *ToolSet) sshCheck() actool.CoreTool {
 				Host        string `json:"host"`
 				Port        int    `json:"port"`
 				Credentials []struct {
-					Username    string `json:"username"`
-					Password    string `json:"password"`
-					PrivateKey  string `json:"private_key"`
+					Username   string `json:"username"`
+					Password   string `json:"password"`
+					PrivateKey string `json:"private_key"`
 				} `json:"credentials"`
 				TimeoutMs int `json:"timeout_ms"`
 			}

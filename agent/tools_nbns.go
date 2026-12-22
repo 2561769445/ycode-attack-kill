@@ -119,10 +119,10 @@ func nbnsNodeStatus(target string, timeout time.Duration) (ip string, entries []
 			continue
 		}
 		entry := map[string]any{
-			"name":   name,
-			"type":   fmt.Sprintf("0x%02X", suffix),
+			"name":    name,
+			"type":    fmt.Sprintf("0x%02X", suffix),
 			"type_zh": nbnsSuffixNames[suffix],
-			"unique": flags&0x8000 == 0, // G 位：0=UNIQUE
+			"unique":  flags&0x8000 == 0, // G 位：0=UNIQUE
 		}
 		entries = append(entries, entry)
 	}
@@ -178,10 +178,10 @@ func (t *ToolSet) nbnsProbe() actool.CoreTool {
 			}
 
 			type hostResult struct {
-				IP      string              `json:"ip"`
-				Entries []map[string]any    `json:"entries,omitempty"`
-				Error   string              `json:"error,omitempty"`
-				Summary string              `json:"summary,omitempty"`
+				IP      string           `json:"ip"`
+				Entries []map[string]any `json:"entries,omitempty"`
+				Error   string           `json:"error,omitempty"`
+				Summary string           `json:"summary,omitempty"`
 			}
 			results := make([]hostResult, 0, len(hosts))
 			hitCount := 0

@@ -28,10 +28,10 @@ type CyberPlatform struct {
 }
 
 type CyberspaceConfig struct {
-	FOFA     CyberPlatform `json:"fofa"`
-	Hunter   CyberPlatform `json:"hunter"`
-	Quake    CyberPlatform `json:"quake"`
-	ZoomEye  CyberPlatform `json:"zoomeye"`
+	FOFA    CyberPlatform `json:"fofa"`
+	Hunter  CyberPlatform `json:"hunter"`
+	Quake   CyberPlatform `json:"quake"`
+	ZoomEye CyberPlatform `json:"zoomeye"`
 }
 
 var cyberspaceCfg atomic.Value // string
@@ -106,9 +106,9 @@ func cyberFOFA(email, key, query string, size int) map[string]any {
 		return out
 	}
 	var resp struct {
-		Error   bool `json:"error"`
-		ErrMsg  string `json:"errmsg"`
-		Size    int `json:"size"`
+		Error   bool    `json:"error"`
+		ErrMsg  string  `json:"errmsg"`
+		Size    int     `json:"size"`
 		Results [][]any `json:"results"`
 	}
 	if json.Unmarshal([]byte(body), &resp) != nil {
@@ -148,7 +148,7 @@ func cyberHunter(key, query string, size int) map[string]any {
 		return out
 	}
 	var resp struct {
-		Code int `json:"code"`
+		Code int    `json:"code"`
 		Msg  string `json:"msg"`
 		Data struct {
 			Total int `json:"total"`
@@ -192,13 +192,13 @@ func cyberQuake(key, query string, size int) map[string]any {
 		return out
 	}
 	var resp struct {
-		Code    int `json:"code"`
+		Code    int    `json:"code"`
 		Message string `json:"message"`
 		Data    []struct {
-			IP      string `json:"ip"`
-			Port    int    `json:"port"`
+			IP       string `json:"ip"`
+			Port     int    `json:"port"`
 			Hostname string `json:"hostname"`
-			Service struct {
+			Service  struct {
 				Name string `json:"name"`
 			} `json:"service"`
 		} `json:"data"`
@@ -236,12 +236,12 @@ func cyberZoomEye(key, query string, size int) map[string]any {
 		return out
 	}
 	var resp struct {
-		Code    int `json:"code"`
+		Code    int    `json:"code"`
 		Message string `json:"message"`
 		Matches []struct {
-			Site     string `json:"site"`
-			IP       string `json:"ip"`
-			Port     int    `json:"port"`
+			Site      string   `json:"site"`
+			IP        string   `json:"ip"`
+			Port      int      `json:"port"`
 			Hostnames []string `json:"hostnames"`
 		} `json:"matches"`
 		Total int `json:"total"`
@@ -278,7 +278,7 @@ func cyberspaceReconTool() actool.CoreTool {
 		obj(map[string]any{
 			"platform": map[string]any{"type": "string", "description": "测绘平台：fofa | hunter | quake | zoomeye",
 				"enum": []string{"fofa", "hunter", "quake", "zoomeye"}},
-			"query":    str("平台原生语法查询串（必填）"),
+			"query":     str("平台原生语法查询串（必填）"),
 			"max_items": intp("返回上限，默认 20，最大 100"),
 		}, "platform", "query"),
 		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {

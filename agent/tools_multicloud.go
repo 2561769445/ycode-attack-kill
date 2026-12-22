@@ -120,11 +120,11 @@ func mcTencent(ak, sk, region string, enum bool, maxItems int) map[string]any {
 	}
 	var resp struct {
 		Response struct {
-			Arn      string `json:"Arn"`
-			Account  string `json:"AccountId"`
-			UserId   string `json:"UserId"`
-			Type     string `json:"Type"`
-			Error    *struct {
+			Arn     string `json:"Arn"`
+			Account string `json:"AccountId"`
+			UserId  string `json:"UserId"`
+			Type    string `json:"Type"`
+			Error   *struct {
 				Code string `json:"Code"`
 			} `json:"Error"`
 		} `json:"Response"`
@@ -133,10 +133,10 @@ func mcTencent(ak, sk, region string, enum bool, maxItems int) map[string]any {
 	if resp.Response.Error != nil {
 		code := resp.Response.Error.Code
 		v, ok := map[string]string{
-			"AuthFailure.SecretIdNotFound":       "AK 不存在（无效凭据）",
-			"AuthFailure.SignatureFailure":       "AK 存在但 SK 不匹配",
-			"AuthFailure.SignatureExpire":        "签名过期（本机时间偏差过大）",
-			"AuthFailure.MFAOperationFailure":    "AK/SK 匹配但需要 MFA",
+			"AuthFailure.SecretIdNotFound":    "AK 不存在（无效凭据）",
+			"AuthFailure.SignatureFailure":    "AK 存在但 SK 不匹配",
+			"AuthFailure.SignatureExpire":     "签名过期（本机时间偏差过大）",
+			"AuthFailure.MFAOperationFailure": "AK/SK 匹配但需要 MFA",
 		}[code]
 		if !ok {
 			v = code
@@ -161,8 +161,8 @@ func mcTencent(ak, sk, region string, enum bool, maxItems int) map[string]any {
 			var cvm struct {
 				Response struct {
 					InstanceSet []struct {
-						InstanceId      string `json:"InstanceId"`
-						InstanceName    string `json:"InstanceName"`
+						InstanceId      string   `json:"InstanceId"`
+						InstanceName    string   `json:"InstanceName"`
 						PublicIpAddress []string `json:"PublicIpAddress"`
 						PrivateIp       []string `json:"PrivateIpAddresses"`
 					} `json:"InstanceSet"`
@@ -416,7 +416,7 @@ func mcVolc(ak, sk, region string, enum bool, maxItems int) map[string]any {
 		} `json:"ResponseMetaData"`
 		Result struct {
 			Data []struct {
-				UserName string `json:"UserName"`
+				UserName    string `json:"UserName"`
 				DisplayName string `json:"DisplayName"`
 			} `json:"data"`
 		} `json:"Result"`
@@ -425,9 +425,9 @@ func mcVolc(ak, sk, region string, enum bool, maxItems int) map[string]any {
 	if resp.ResponseMetaData.Error != nil {
 		code := resp.ResponseMetaData.Error.Code
 		v, ok := map[string]string{
-			"InvalidAccessKey":    "AK 不存在（无效凭据）",
+			"InvalidAccessKey":      "AK 不存在（无效凭据）",
 			"SignatureDoseNotMatch": "AK 存在但 SK 不匹配",
-			"SignatureExpired":    "签名过期（本机时间偏差过大）",
+			"SignatureExpired":      "签名过期（本机时间偏差过大）",
 		}[code]
 		if !ok {
 			v = code
@@ -477,7 +477,7 @@ func mcAzure(tenant, clientID, clientSecret string, enum bool, maxItems int) map
 	if tok.AccessToken == "" {
 		code := tok.Error
 		v, ok := map[string]string{
-			"invalid_client": "client_id/secret 不匹配（AADSTS700016=应用不存在，AADSTS7000215=secret 错误）",
+			"invalid_client":      "client_id/secret 不匹配（AADSTS700016=应用不存在，AADSTS7000215=secret 错误）",
 			"unauthorized_client": "应用存在但未被授权",
 		}[code]
 		if !ok {
@@ -637,15 +637,15 @@ func multiCloudAKTool() actool.CoreTool {
 			"阿里云请用 aliyun_ak_check。各家 AK 前缀速查：阿里 LTAI·腾讯 AKID·AWS AKIA/ASIA；华为/火山/百度无固定前缀。"+
 			"凭据仅在授权任务内取得；结果只报身份标识与资源名。",
 		obj(map[string]any{
-			"provider": map[string]any{"type": "string", "description": "云厂商：tencent | aws | huawei | volcengine | azure | gcp", "enum": []string{"tencent", "aws", "huawei", "volcengine", "azure", "gcp"}},
-			"access_key":  str("AK（必填）。azure 填 client_id"),
-			"secret_key":  str("SK（必填，gcp 可空）。azure 填 client_secret"),
-			"region":      str("区域：腾讯 ap-guangzhou / AWS us-east-1 / 华为 cn-north-4 / 火山 cn-beijing"),
-			"project_id":  str("华为云项目 ID（check_resources=true 时必填）"),
-			"tenant_id":   str("Azure 租户 ID（azure 必填）"),
-			"gcp_key_json": str("GCP 服务账号 JSON 全文（gcp 必填，含 private_key/client_email）"),
+			"provider":        map[string]any{"type": "string", "description": "云厂商：tencent | aws | huawei | volcengine | azure | gcp", "enum": []string{"tencent", "aws", "huawei", "volcengine", "azure", "gcp"}},
+			"access_key":      str("AK（必填）。azure 填 client_id"),
+			"secret_key":      str("SK（必填，gcp 可空）。azure 填 client_secret"),
+			"region":          str("区域：腾讯 ap-guangzhou / AWS us-east-1 / 华为 cn-north-4 / 火山 cn-beijing"),
+			"project_id":      str("华为云项目 ID（check_resources=true 时必填）"),
+			"tenant_id":       str("Azure 租户 ID（azure 必填）"),
+			"gcp_key_json":    str("GCP 服务账号 JSON 全文（gcp 必填，含 private_key/client_email）"),
 			"check_resources": map[string]any{"type": "boolean", "description": "验证成功后枚举资源（默认 false）"},
-			"max_items":   intp("资源返回上限，默认 20"),
+			"max_items":       intp("资源返回上限，默认 20"),
 		}, "provider", "access_key", "secret_key"),
 		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
 			var a struct {
@@ -696,7 +696,7 @@ func multiCloudAKTool() actool.CoreTool {
 				}
 				out = mcGCP(a.GcpKeyJSON, a.CheckResources, a.MaxItems)
 			default:
-				return actool.Errorf("未知 provider："+provider+"（支持 tencent/aws/huawei/volcengine/azure/gcp）"), nil
+				return actool.Errorf("未知 provider：" + provider + "（支持 tencent/aws/huawei/volcengine/azure/gcp）"), nil
 			}
 			b, _ := json.Marshal(out)
 			return actool.Text(string(b)), nil

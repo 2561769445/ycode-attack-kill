@@ -120,7 +120,7 @@ func (t *ToolSet) httpLoginCheck() actool.CoreTool {
 		"(凭据复用)验证 Web 登录凭据：对登录表单/登录接口逐个尝试【用户名+口令】组合(每组合一次)，自动判定成败(跳转/状态码/长度/失败关键词差异，或显式 success_contains)。表单字段可自动识别(GET 登录页解析 form)，JSON 接口请显式传 username_field/password_field/content_type。用于：①登录页弱口令验证(先小字典)②拿到凭据后在 Web 控制台上验证复用——一次成功登录即实证。验证器不是爆破器：单次 ≤10 组合、串行+间隔、出现锁定关键词/429 立即中止。组合默认按序配对(users[i]+passwords[i]，验证已有情报)，mode=cross 才做笛卡尔积。",
 		obj(map[string]any{
 			"url": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "登录页或登录接口 URL。HTML 表单页直接给页面地址(自动解析 form 提交地址与字段)；JSON/API 接口直接给接口地址并显式传字段。",
 			},
 			"users": map[string]any{
@@ -146,11 +146,11 @@ func (t *ToolSet) httpLoginCheck() actool.CoreTool {
 				"description": "form=application/x-www-form-urlencoded(默认)；json=application/json。",
 			},
 			"extra_params": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "登录所需的其它固定参数，k=v&k=v 形式(如 csrf token、captcha 占位)，会原样并入请求体。",
 			},
 			"success_contains": map[string]any{
-				"type": "string",
+				"type":        "string",
 				"description": "显式成功指示：响应体包含该串即 success(比自动判定可靠；已知成功页特征时优先用)。",
 			},
 			"timeout_ms": map[string]any{
@@ -162,17 +162,17 @@ func (t *ToolSet) httpLoginCheck() actool.CoreTool {
 		}, "url", "users", "passwords"),
 		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
 			var p struct {
-				URL           string   `json:"url"`
-				Users         []string `json:"users"`
-				Passwords     []string `json:"passwords"`
-				Mode          string   `json:"mode"`
-				UsernameField string   `json:"username_field"`
-				PasswordField string   `json:"password_field"`
-				ContentType   string   `json:"content_type"`
-				ExtraParams   string   `json:"extra_params"`
-				SuccessContains string `json:"success_contains"`
-				TimeoutMs     int      `json:"timeout_ms"`
-				Proxy         string   `json:"proxy"`
+				URL             string   `json:"url"`
+				Users           []string `json:"users"`
+				Passwords       []string `json:"passwords"`
+				Mode            string   `json:"mode"`
+				UsernameField   string   `json:"username_field"`
+				PasswordField   string   `json:"password_field"`
+				ContentType     string   `json:"content_type"`
+				ExtraParams     string   `json:"extra_params"`
+				SuccessContains string   `json:"success_contains"`
+				TimeoutMs       int      `json:"timeout_ms"`
+				Proxy           string   `json:"proxy"`
 			}
 			if err := json.Unmarshal(in, &p); err != nil {
 				return actool.Errorf("参数解析失败: " + err.Error()), nil
@@ -379,12 +379,12 @@ func (t *ToolSet) httpLoginCheck() actool.CoreTool {
 				fp, err := do(c.u, c.pw)
 				r := loginAttempt{Username: c.u, Password: c.pw, Status: fp.status, Len: fp.len, Loc: fp.loc, Ms: fp.ms}
 				if err != nil {
-					r.Verdict, r.Evidence = "error", "请求失败: " + err.Error()
+					r.Verdict, r.Evidence = "error", "请求失败: "+err.Error()
 					results = append(results, r)
 					continue
 				}
 				if kw := bodyHasAny(fp.body, lockoutKeywords); kw != "" || fp.status == http.StatusTooManyRequests {
-					r.Verdict, r.Evidence = "skipped", "触发锁定/限流(关键词 " + kw + ")，后续组合全部跳过"
+					r.Verdict, r.Evidence = "skipped", "触发锁定/限流(关键词 "+kw+")，后续组合全部跳过"
 					results = append(results, r)
 					locked = true
 					// 中止：把剩余组合标为 skipped 但不再发请求
