@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Autumn-27/artex/config"
@@ -137,6 +138,16 @@ func ensureDatabase(dsn string) error {
 	return nil
 }
 
+// 同一进程内对同一 DSN 的重复 Open 不再重放 schema：schema 应用是单连接上的
+// 巨型隐式事务（DDL 持 ACCESS EXCLUSIVE 直到提交），生产环境只在启动时 Open
+// 一次，行为不变；而测试进程里几十个用例各 Open 各的池会把 DDL 锁窗口放大几百
+// 倍，与池内异步写 goroutine（notify 推送、llm 用量记录等）锁序相反时偶发
+// 40P01 deadlock。DSN 以脱敏形式作 key，应用失败不缓存、下次 Open 会重试。
+var (
+	schemaAppliedMu   sync.Mutex
+	schemaAppliedSeen = map[string]bool{}
+)
+
 // Open connects, applies the schema (idempotent), and seeds builtin rows.
 func Open(dsn string) (*DB, error) {
 	if err := ensureDatabase(dsn); err != nil {
@@ -164,18 +175,26 @@ func Open(dsn string) (*DB, error) {
 	// pgx runs multi-statement Exec via the simple protocol when there are no args.
 	// Keep the dedicated lock connection checked out until both DDL and seeding
 	// finish so concurrent application instances cannot initialize out of order.
-	err = withSchemaMigrationLock(context.Background(), sqlDB, func(conn *sql.Conn) error {
-		if err := applySchemaWithRetry(context.Background(), conn, time.Sleep); err != nil {
-			return fmt.Errorf("apply schema: %w", err)
+	schemaAppliedMu.Lock()
+	alreadyApplied := schemaAppliedSeen[config.Redact(dsn)]
+	schemaAppliedMu.Unlock()
+	if !alreadyApplied {
+		err = withSchemaMigrationLock(context.Background(), sqlDB, func(conn *sql.Conn) error {
+			if err := applySchemaWithRetry(context.Background(), conn, time.Sleep); err != nil {
+				return fmt.Errorf("apply schema: %w", err)
+			}
+			if err := d.seedBuiltins(); err != nil {
+				return fmt.Errorf("seed builtins: %w", err)
+			}
+			return nil
+		})
+		if err != nil {
+			sqlDB.Close()
+			return nil, err
 		}
-		if err := d.seedBuiltins(); err != nil {
-			return fmt.Errorf("seed builtins: %w", err)
-		}
-		return nil
-	})
-	if err != nil {
-		sqlDB.Close()
-		return nil, err
+		schemaAppliedMu.Lock()
+		schemaAppliedSeen[config.Redact(dsn)] = true
+		schemaAppliedMu.Unlock()
 	}
 	return d, nil
 }
@@ -334,18 +353,18 @@ var builtinSkillVisibility = map[string][]string{
 	"intranet-pivot":   {"pentest", "worker"}, // YCode 二开：内网纵深技能默认对渗透执行者可见
 	"credential-reuse": {"pentest", "worker"}, // YCode 二开：凭据横向复用技能默认对渗透执行者可见
 	// YCode 二开：外部知识库脱敏融入的 12 个技能，默认对渗透执行者可见
-	"web-attack-matrix":        {"pentest", "worker"},
-	"deser-exploit-matrix":     {"pentest", "worker"},
-	"ad-attack-matrix":         {"pentest", "worker"},
-	"cloud-k8s-matrix":         {"pentest", "worker"},
-	"oa-cms-fingerprint":       {"pentest", "worker"},
-	"mobile-binary-matrix":     {"pentest", "worker"},
-	"osint-recon-matrix":       {"pentest", "worker"},
-	"code-audit-matrix":        {"pentest", "worker"},
-	"pentest-methodology":      {"pentest", "worker"},
+	"web-attack-matrix":         {"pentest", "worker"},
+	"deser-exploit-matrix":      {"pentest", "worker"},
+	"ad-attack-matrix":          {"pentest", "worker"},
+	"cloud-k8s-matrix":          {"pentest", "worker"},
+	"oa-cms-fingerprint":        {"pentest", "worker"},
+	"mobile-binary-matrix":      {"pentest", "worker"},
+	"osint-recon-matrix":        {"pentest", "worker"},
+	"code-audit-matrix":         {"pentest", "worker"},
+	"pentest-methodology":       {"pentest", "worker"},
 	"report-evidence-standards": {"pentest", "worker"},
-	"post-exploitation-clean":  {"pentest", "worker"},
-	"ai-agent-security":        {"pentest", "worker"},
+	"post-exploitation-clean":   {"pentest", "worker"},
+	"ai-agent-security":         {"pentest", "worker"},
 }
 
 // seedBuiltinSkillVisibility binds the shipped built-in skills to their default

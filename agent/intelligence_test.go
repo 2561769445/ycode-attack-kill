@@ -85,7 +85,6 @@ func TestIntelligenceGateRemovesTokenOverheadAndRejectsLiveWrites(t *testing.T) 
 func mustJSON(v any) string { b, _ := json.Marshal(v); return string(b) }
 func TestIntelligenceAssetAndFactWriteback(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 	task, err := d.CreateTask("intelligence tool integration", "local fixtures", nil, 0, 0)
 	if err != nil {
 		t.Fatal(err)

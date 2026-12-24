@@ -4,23 +4,36 @@ import (
 	"context"
 	"encoding/json"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/Autumn-27/artex/db"
 )
 
 // testDB opens a DB connection, skipping if PG is unavailable.
+var (
+	sharedTestDB     *db.DB
+	sharedTestDBOnce sync.Once
+	sharedTestDBErr  error
+)
+
+// testDB 在进程内共享同一个连接池：db.Open 每次调用都会全量重放 schema（单条
+// 连接上的巨型隐式事务），agent 包几十个 DB 测试各开各的池会把 DDL 锁窗口放大
+// 几百倍——这是 go test ./... 下与本包异步写 goroutine 偶发互锁（SQLSTATE 40P01）
+// 的根源。共享后 schema 每进程只重放一次，池随测试进程退出统一回收。
 func testDB(t *testing.T) *db.DB {
 	t.Helper()
 	dsn, _, err := db.DSN()
 	if err != nil {
 		t.Skipf("no database config (%v)", err)
 	}
-	d, err := db.Open(dsn)
-	if err != nil {
-		t.Skipf("postgres unavailable (%v)", err)
+	sharedTestDBOnce.Do(func() {
+		sharedTestDB, sharedTestDBErr = db.Open(dsn)
+	})
+	if sharedTestDBErr != nil {
+		t.Skipf("postgres unavailable (%v)", sharedTestDBErr)
 	}
-	return d
+	return sharedTestDB
 }
 
 // callInsertAssets calls the insert_assets tool with the given payload.
@@ -46,7 +59,6 @@ func callInsertAssets(t *testing.T, ts *ToolSet, payload any) map[string]any {
 // =====================================================================
 func TestInsertAssetsSubdomainSideEffects(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
@@ -115,7 +127,6 @@ func TestInsertAssetsSubdomainSideEffects(t *testing.T) {
 // =====================================================================
 func TestInsertAssetsMultiIPSubdomain(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
@@ -163,7 +174,6 @@ func TestInsertAssetsMultiIPSubdomain(t *testing.T) {
 // =====================================================================
 func TestInsertAssetsHTTPServiceTechnologies(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
@@ -246,7 +256,6 @@ func TestInsertAssetsHTTPServiceTechnologies(t *testing.T) {
 // =====================================================================
 func TestInsertAssetsOtherService(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
@@ -307,7 +316,6 @@ func TestInsertAssetsOtherService(t *testing.T) {
 // =====================================================================
 func TestInsertAssetsMixedBatch(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
@@ -365,7 +373,6 @@ func TestInsertAssetsMixedBatch(t *testing.T) {
 // =====================================================================
 func TestInsertAssetsDedup(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
@@ -403,7 +410,6 @@ func TestInsertAssetsDedup(t *testing.T) {
 // =====================================================================
 func TestInsertAssetsRejectsHostnameIPPerItem(t *testing.T) {
 	d := testDB(t)
-	defer d.Close()
 
 	ts := NewToolSet(nil, "")
 	ts.SetAssetStore(d.Assets(), d.Companies())
