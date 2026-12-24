@@ -395,9 +395,23 @@ func (s *Server) reviveTask(t *Task) {
 // is used verbatim as a single goal so the task still has something to judge against.
 // Returns the seeded specs so callers can emit activity records for them.
 // emit, when non-nil, is forwarded to DecomposeGoals so LLM steps are visible in the UI.
+// uploadScaffoldMarker 是前端把用户上传的附件拼进 goal 文本时的固定前缀。这类合成
+// goal 的正文是文件路径清单 + 原始指令，没有可供 LLM 拆解的独立目标语义：实测每次
+// 拆解调用都流式 49-70s 后无产出（usage status=error、output=0），再走单目标回退，
+// 每个此类任务白烧一次长调用还留下一轮 aborted 记录。直接跳过，落单目标即刻开跑。
+const uploadScaffoldMarker = "【上传文件（绝对路径）】"
+
 func (s *Server) createGoals(ctx context.Context, t *Task, emit func(db.Activity)) []goalSpec {
 	if t == nil {
 		return nil
+	}
+	if strings.Contains(t.Goal, uploadScaffoldMarker) {
+		log.Printf("[goals] task %s: 上传文件类合成 goal，跳过 LLM 拆解，按原始目标直接执行", t.ID)
+		if emit != nil {
+			emit(db.Activity{Worker: "planner", Kind: "text",
+				Summary: "目标为上传文件引用，跳过 LLM 拆解，按原始目标直接执行"})
+		}
+		return s.singleGoalFallback(t, "上传文件类合成 goal，跳过 LLM 拆解")
 	}
 	// Use the SAME LLM the task runs on (its pinned profile, else the active profile),
 	// NOT agent.FromEnv() — the LLM is configured via the UI (DB profile), not env vars,
@@ -422,15 +436,26 @@ func (s *Server) createGoals(ctx context.Context, t *Task, emit func(db.Activity
 		// No decomposed goals (LLM error / no provider): use the raw task goal verbatim
 		// as a single goal so the task still has something to judge against. This is the
 		// only path that writes here — decomposed goals are already persisted by the tool.
-		if g := strings.TrimSpace(t.Goal); g != "" {
-			log.Printf("[goals] task %s: LLM 目标拆解无产出，回退为「原始目标作为单目标」", t.ID)
-			origin, _ := t.Store.OriginFactID()
-			id, _ := t.Store.AddNode(db.KindGoal, map[string]any{"text": g}, 0, "open", "system", nil)
-			if origin > 0 && id > 0 {
-				_ = t.Store.Link(origin, db.RelSpawns, id) // goal descends from the task root (origin fact)
-			}
-			specs = []goalSpec{{Text: g}}
+		if emit != nil {
+			emit(db.Activity{Worker: "planner", Kind: "text",
+				Summary: "LLM 目标拆解无产出，按原始目标作为单目标继续"})
 		}
+		specs = s.singleGoalFallback(t, "LLM 目标拆解无产出")
 	}
 	return specs
+}
+
+// singleGoalFallback 把原始任务目标原样落成单个 goal 节点（reason 写日志区分来源：
+// 拆解无产出 / 合成 goal 跳过拆解），保证任务至少有一个可判定的目标。
+func (s *Server) singleGoalFallback(t *Task, reason string) []goalSpec {
+	if g := strings.TrimSpace(t.Goal); g != "" {
+		log.Printf("[goals] task %s: %s，回退为「原始目标作为单目标」", t.ID, reason)
+		origin, _ := t.Store.OriginFactID()
+		id, _ := t.Store.AddNode(db.KindGoal, map[string]any{"text": g}, 0, "open", "system", nil)
+		if origin > 0 && id > 0 {
+			_ = t.Store.Link(origin, db.RelSpawns, id) // goal descends from the task root (origin fact)
+		}
+		return []goalSpec{{Text: g}}
+	}
+	return nil
 }

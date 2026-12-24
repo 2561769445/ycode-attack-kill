@@ -467,12 +467,19 @@ func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts 
 		renderPlannerTodos(opts.Todos.List())
 	// MaxDuration 现在会在墙钟到点打断在跑工具并就地进收尾(在活 ctx 上),单轮卡死不再
 	// 绕过收尾,无需外部硬 ctx 兜底。ctx 只承载 pause / kill / shutdown。
-	_, _, err = captureRun(ctx, opts, input,
+	var text string
+	text, _, err = captureRun(ctx, opts, input,
 		func(r db.Activity) {
 			if emit != nil {
 				r.Worker = "planner" // planner activity has no intent_id (it generates them)
 				emit(r)
 			}
 		})
+	// 模型一行回复都没给（配额耗尽/网络故障被上游重试链吞掉后的典型形态：usage 记
+	// error、output=0，captureRun 却 err=nil 地正常收场）。不在这里补错误的话，
+	// engine 会把这轮当正常完成打「规划完成」，UI 上任务看起来就是“创建了但不动”。
+	if err == nil && strings.TrimSpace(text) == "" {
+		err = fmt.Errorf("规划轮没有得到模型输出（LLM 无回复，疑似配额耗尽或网络故障），本轮未产出任何意图")
+	}
 	return tsx.GoalMet, tsx.Reason, err
 }

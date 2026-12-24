@@ -882,6 +882,12 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 		switch {
 		case err != nil && ectx.Err() == nil:
 			log.Printf("[planner] task %s 规划出错: %v", t.ID, err)
+			// 失败轮必须可见，否则 UI 上任务就是静默停摆（用户只能靠暂停/继续去"踢"）。
+			e.emitActivity(t, db.Activity{Worker: "planner", Kind: "text",
+				Summary: fmt.Sprintf("规划失败：%v；将按心跳/下次触发自动重试", err)})
+		case err != nil:
+			// 运行被取消（pause/删除/超时收尾）——不是完成，不能落进下面的「规划完成」。
+			log.Printf("[planner] task %s 规划中止(运行被取消): %v", t.ID, err)
 		case met:
 			log.Printf("[planner] task %s 判定目标达成: %s", t.ID, reason)
 			// 所有目标达成 → 持久化任务状态为 done（前端 DTO 会优先展示该终态）。
