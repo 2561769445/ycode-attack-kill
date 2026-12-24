@@ -59,7 +59,9 @@ func (s *Server) findingsReport(w http.ResponseWriter, r *http.Request) {
 		}
 	case "all":
 	case "filtered", "":
-		filter = findingFilterFromQuery(q)
+		// filter 已在上方由 findingFilterFromQuery(q) 构建过，这里不能再重建：
+		// 重建会把上面 task/task_id 写入的 TaskID 覆盖抹掉，仅带 task 参数的
+		// 导出会静默退化成全量报告。
 	default:
 		writeErr(w, 400, "bad scope: "+q.Get("scope"))
 		return
