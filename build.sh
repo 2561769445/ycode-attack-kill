@@ -183,9 +183,9 @@ package_binary() {
   else
     cp start.sh "$package_root/"
     chmod +x "$package_root/start.sh"
-    if [ -f install.sh ]; then cp install.sh "$package_root/"; chmod +x "$package_root/install.sh"; fi
     # setup.sh 是 Linux 发行包的首装脚本（装依赖 + 建库 + 安装到 /root/ycode + 启动），
-    # 漏打包则用户解压后没有可执行的安装入口。
+    # 漏打包则用户解压后没有可执行的安装入口。install.sh（联网安装器）已移除：
+    # 它指向旧仓库 yueluo 的 v0.4.0 Release，对当前仓库只会产生误导。
     if [ -f setup.sh ]; then cp setup.sh "$package_root/"; chmod +x "$package_root/setup.sh"; fi
   fi
   cp -R skills "$package_root/"

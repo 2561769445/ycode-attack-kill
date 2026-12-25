@@ -145,7 +145,7 @@ sudo bash setup.sh --gate-user admin --gate-pass 'S3cret!'
 sudo bash setup.sh --no-gate
 ```
 
-> Linux 发行包内含 `setup.sh`（首装）/ `start.sh`（日常守护启动）/ `install.sh`（联网一键安装，从 GitHub Release 拉取，适合裸机远程部署）/ `yueluo` / `config.example.json` / `skills/`。数据库使用系统 PostgreSQL（setup.sh 自动安装配置），Windows 那套便携 PG 引导在 Linux 上不生效。
+> Linux 发行包内含 `setup.sh`（首装）/ `start.sh`（日常守护启动）/ `yueluo` / `config.example.json` / `skills/`。数据库使用系统 PostgreSQL（setup.sh 自动安装配置），Windows 那套便携 PG 引导在 Linux 上不生效。
 
 ### 从源码构建
 
