@@ -184,6 +184,9 @@ package_binary() {
     cp start.sh "$package_root/"
     chmod +x "$package_root/start.sh"
     if [ -f install.sh ]; then cp install.sh "$package_root/"; chmod +x "$package_root/install.sh"; fi
+    # setup.sh 是 Linux 发行包的首装脚本（装依赖 + 建库 + 安装到 /root/ycode + 启动），
+    # 漏打包则用户解压后没有可执行的安装入口。
+    if [ -f setup.sh ]; then cp setup.sh "$package_root/"; chmod +x "$package_root/setup.sh"; fi
   fi
   cp -R skills "$package_root/"
   cp config.example.json "$package_root/"

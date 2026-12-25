@@ -12,7 +12,7 @@
 
 </div>
 
-> **📌 快速开始**：Linux `curl -sL https://raw.githubusercontent.com/2561769445/yueluo/main/install.sh | sudo bash` · Windows 双击 `install.bat` · 详见 [置顶 Issue](https://github.com/2561769445/yueluo/issues/1)
+> **📌 快速开始**：下载 Release zip → **Windows 双击 `install.bat`** · **Linux `sudo bash setup.sh`**（均可从本仓库 Releases / 发行包获取）
 
 
 
@@ -106,12 +106,9 @@
 
 **零环境**：不需要 Docker、不需要预装 PostgreSQL、不需要 Python。脚本自动下载并启动一切。
 
-### Windows 一键部署（免 Docker）
+**Release 下载用户（推荐）**：下载 `yueluo-<版本>-windows-amd64.zip`（内含 `install.bat` / `start.bat` / `yueluo.exe` / `config.example.json` / `skills/`）→ 解压 → 双击 `install.bat`（首次，自动下载便携 PG + 浏览器）→ 之后日常双击 `start.bat`。
 
-**零环境**：不需要 Docker、不需要预装 PostgreSQL、不需要 Python。脚本自动下载并启动一切。
-
-**Release 下载用户（推荐）**：下载 `YUELuo-0.4.0-windows-amd64.zip` → 解压 → 双击 `install.bat`（首次，自动下载便携 PG + 浏览器）→ 之后日常双击 `start.exe`。
-单下 `artex.exe` 也行：首次运行会**自动下载**便携 PostgreSQL 与浏览器到所在目录并生成缺省配置（需联网，约 420MB，仅一次）。
+单下 `yueluo.exe` 也行：首次运行会**自动下载**便携 PostgreSQL 与浏览器到所在目录并生成缺省配置（需联网，约 420MB，仅一次）。检测到 `config.json` 里已配置外部数据库（dsn / 远程 host / 密码 / 非 5433 端口）或设置了 `ARTEX_PG_DSN` 时，会跳过便携 PG 引导，直接连接你指定的数据库。
 
 **杀软设置（必做）**：Windows Defender / 360 / 火绒 / 卡巴斯基均会误报为黑客工具，需将整个解压目录加入信任区。
 
@@ -119,28 +116,28 @@
 :: 双击 install.bat 即可
 :: 脚本自动：
 ::   1. 管理员提权
-::   2. Windows Defender 排除（artex.exe + 目录）
+::   2. Windows Defender 排除（yueluo.exe + 目录）
 ::   3. PostgreSQL 便携版下载 + initdb + 启动（免 Docker 免安装）
 ::   4. config.json 自动生成
 ::   5. chrome-headless-shell 下载（browser 工具）
-::   6. artex.exe 启动 + 自动打开浏览器
+::   6. yueluo.exe 启动 + 自动打开浏览器
 install.bat
 ```
 
-> PostgreSQL 便携版约 300MB，**就放在本目录的 `pgsql/` 下**（数据在 `pgsql/data/`），方便寻找和搬迁。Release 的 zip 包内置 install.bat / start.bat / start.exe / artex.exe，解压即用。
+> PostgreSQL 便携版约 300MB，**就放在本目录的 `pgsql/` 下**（数据在 `pgsql/data/`），方便寻找和搬迁。Release 的 zip 包内置 install.bat / start.bat / yueluo.exe，解压即用。
 >
 > **日常启动**（装完一次后不再需要 install.bat）：
-> - 双击 `start.exe`（推荐）——自动拉起 `pgsql/` 便携数据库 → 启动 artex → 退出时按回车关窗
-> - 或双击 `artex.exe`——同样会自动拉起便携 PostgreSQL（首次自动 initdb、生成缺省 config.json）
-> - 进程被关掉后：再双击一次 `start.exe`（或 `artex.exe`）即可恢复
+> - 双击 `start.bat`（推荐）——自动拉起 `pgsql/` 便携数据库 → 守护模式启动 yueluo（崩溃自动重启、页面"一键更新"后自动换装重跑）
+> - 直接运行 `yueluo.exe` 同样会自动拉起便携 PostgreSQL（首次自动 initdb、生成缺省 config.json）
+> - 进程被关掉后：再双击一次 `start.bat` 即可恢复
 
 ### Linux 一键部署
 
 ```bash
-unzip YUELuo-0.4.0-linux-amd64.zip -d yueluo && cd yueluo
-sudo bash setup.sh      # 首次安装（装依赖 + 建库 + 启动）
+unzip yueluo-<版本>-linux-amd64.zip -d yueluo && cd yueluo
+sudo bash setup.sh      # 首次安装（装依赖 + 建库 + 安装到 /root/ycode + 启动）
 
-./start                 # 日常启动（等价 ./start.sh，自动守护重启）
+./start.sh              # 日常启动（自动守护重启；退出码 75 = 请求重启换装新版本）
 
 # 可选参数
 sudo bash setup.sh --port 9000
@@ -148,12 +145,16 @@ sudo bash setup.sh --gate-user admin --gate-pass 'S3cret!'
 sudo bash setup.sh --no-gate
 ```
 
+> Linux 发行包内含 `setup.sh`（首装）/ `start.sh`（日常守护启动）/ `install.sh`（联网一键安装，从 GitHub Release 拉取，适合裸机远程部署）/ `yueluo` / `config.example.json` / `skills/`。数据库使用系统 PostgreSQL（setup.sh 自动安装配置），Windows 那套便携 PG 引导在 Linux 上不生效。
+
 ### 从源码构建
 
 ```bash
 cd web && npm install && NEXT_EXPORT=1 npx next build
-cd .. && rm -rf server/webui/dist && cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
+# 前端产物同步进 server/webui/dist 后：
+./build.sh --target linux/amd64        # 单目标；--release 编译全部 5 个平台并打包 zip
+# 或手动：
+CGO_ENABLED=0 go build -tags embedui -ldflags "-X main.version=<tag>" -o yueluo ./cmd/artex
 ./start.sh
 ```
 
@@ -162,6 +163,21 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 ```bash
 docker-compose up -d
 ```
+
+---
+
+## 生产部署形态（本仓库当前实际运行的方式）
+
+以线上服务器（单机 systemd-less 部署）为例，四个部件各司其职：
+
+| 部件 | 路径 / 命令 | 作用 |
+|------|------------|------|
+| 主程序 | `/root/ycode/yueluo`（`./start.sh` 拉起） | 监听 `:8787`，前端内嵌于二进制 |
+| 守护脚本 | `/root/ycode/start.sh` | 前台守护循环：退出码 75 = 立即重跑（页面"一键更新/回滚"换装），其他非零 = 指数退避重启（1→2→4…最多 60s） |
+| 看门狗 | crontab `* * * * * /root/ycode-watchdog.sh` | 每分钟探活 `/api/health`，不健康则先 `docker start ycode-pg` 再拉起 start.sh（幂等，跑着就不动） |
+| 数据库 | Docker 容器 `ycode-pg`（postgres:16-alpine，绑 `127.0.0.1:5432`） | 随 Docker restart 策略开机自启，数据卷持久化 |
+
+日志集中在 `/root/ycode/ycode-run.log`；JWT 签名密钥在 `/root/ycode/jwt.key`（首次启动自动生成）；管理员 token 备份在 `.admintoken`。升级流程 = 新二进制放到同路径 → `pkill` 旧进程 → start.sh 看门狗自动拉起，健康探活通过后 crontab 恢复。
 
 ---
 
