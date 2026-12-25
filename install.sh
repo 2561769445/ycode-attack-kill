@@ -18,7 +18,8 @@ case "$OS" in linux|darwin) ;; *) echo "[!] 不支持系统: $OS"; exit 1 ;; esa
 ARCH=$(uname -m)
 case "$ARCH" in x86_64) ARCH="amd64" ;; aarch64|arm64) ARCH="arm64" ;; *) echo "[!] 不支持架构: $ARCH"; exit 1 ;; esac
 
-ZIP="yueluo-${VERSION}-${OS}-${ARCH}.zip"
+ASSET_VERSION="${VERSION#v}"   # Release 资产名不带 v 前缀（yueluo-0.4.1-...zip）
+ZIP="yueluo-${ASSET_VERSION}-${OS}-${ARCH}.zip"
 echo "============================================"
 echo "  月落 YUELuo ${VERSION} — AI 自主渗透测试"
 echo "  ${OS}/${ARCH} · 自动镜像切换 · 目标目录 ${DEST}"
@@ -27,8 +28,9 @@ echo "============================================"
 # ---- 智能下载（Release 资产，国内镜像自动切换）----
 ASSET_SOURCES=(
     "https://github.com/${REPO}/releases/download/${VERSION}"
-    "https://ghp.ci/https://github.com/${REPO}/releases/download/${VERSION}"
-    "https://mirror.ghproxy.com/https://github.com/${REPO}/releases/download/${VERSION}"
+    "https://gh-proxy.com/https://github.com/${REPO}/releases/download/${VERSION}"
+    "https://ghfast.top/https://github.com/${REPO}/releases/download/${VERSION}"
+    "https://gh.llkk.cc/https://github.com/${REPO}/releases/download/${VERSION}"
 )
 smart_fetch() {
     local filepath="$1" remote="$2"
@@ -65,7 +67,7 @@ if [ -f SHA256SUMS ] && grep -q "  ${ZIP}\$" SHA256SUMS 2>/dev/null || [ -f SHA2
     (cd "$DEST" && sha256sum -c --ignore-missing SHA256SUMS >/dev/null 2>&1) && echo "  ✓ SHA256 校验通过" || { echo "  [✗] SHA256 校验失败，删除损坏文件后重试"; rm -f "$ZIP" SHA256SUMS; exit 1; }
 fi
 unzip -oq "$ZIP"
-EXTRACT_DIR="yueluo-${VERSION}-${OS}-${ARCH}"
+EXTRACT_DIR="yueluo-${ASSET_VERSION}-${OS}-${ARCH}"
 [ -d "$EXTRACT_DIR" ] && { cp -R "$EXTRACT_DIR"/. .; rm -rf "$EXTRACT_DIR"; }
 chmod +x start.sh setup.sh 2>/dev/null || true
 rm -f "$ZIP" SHA256SUMS

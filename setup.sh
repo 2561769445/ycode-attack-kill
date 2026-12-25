@@ -51,6 +51,8 @@ fi
 echo "===[2/5] PostgreSQL（ycode-pg 容器，仅监听 127.0.0.1）==="
 PGPORT=5432
 if ss -tln 2>/dev/null | grep -q ":5432 "; then PGPORT=5433; fi
+# 多实例部署时可设 PG_CONTAINER=ycode-pg-test 避免与已有实例的容器撞名
+PG_CONTAINER="${PG_CONTAINER:-ycode-pg}"
 existed=0
 if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx ycode-pg; then
     existed=1
@@ -58,7 +60,7 @@ if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx ycode-pg; then
     echo "  ycode-pg 已存在，沿用（如平台连不上库：docker rm -f ycode-pg 后重跑）"
 else
     PGPASS="$(head -c 32 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 24)"
-    docker run -d --name ycode-pg --restart unless-stopped \
+    docker run -d --name "$PG_CONTAINER" --restart unless-stopped \
         -e POSTGRES_USER=ycode -e POSTGRES_PASSWORD="$PGPASS" -e POSTGRES_DB=ycode \
         -p 127.0.0.1:$PGPORT:5432 docker.m.daocloud.io/library/postgres:16-alpine >/dev/null \
         || { echo "[!] PG 容器启动失败（检查网络/镜像源）"; exit 1; }
@@ -84,7 +86,7 @@ else
         echo "  有容器但无 config.json：重建 ycode-pg"
         docker rm -f ycode-pg >/dev/null 2>&1 || true
         PGPASS="$(head -c 32 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 24)"
-        docker run -d --name ycode-pg --restart unless-stopped \
+        docker run -d --name "$PG_CONTAINER" --restart unless-stopped \
             -e POSTGRES_USER=ycode -e POSTGRES_PASSWORD="$PGPASS" -e POSTGRES_DB=ycode \
             -p 127.0.0.1:$PGPORT:5432 docker.m.daocloud.io/library/postgres:16-alpine >/dev/null
         sleep 5
