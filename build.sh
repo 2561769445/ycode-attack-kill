@@ -177,9 +177,13 @@ package_binary() {
   # 直接跑 yueluo 本体的话更新完就再也起不来了。按目标系统只带对应的那一份。
   if [ "$goos" = "windows" ]; then
     cp start.bat "$package_root/"
+    # install.bat 是 Windows 零环境部署入口（便携 PG + 配置生成 + 启动），
+    # 漏打包会让用户拿到的压缩包里没有任何安装/启动指引可点。
+    if [ -f install.bat ]; then cp install.bat "$package_root/"; fi
   else
     cp start.sh "$package_root/"
     chmod +x "$package_root/start.sh"
+    if [ -f install.sh ]; then cp install.sh "$package_root/"; chmod +x "$package_root/install.sh"; fi
   fi
   cp -R skills "$package_root/"
   cp config.example.json "$package_root/"

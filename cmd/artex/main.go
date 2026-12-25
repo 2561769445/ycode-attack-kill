@@ -64,6 +64,22 @@ func bootstrapWindowsPG(cfgPath string) {
 	if runtime.GOOS != "windows" {
 		return
 	}
+	// 外部数据库已配置时绝不 bootstrap 便携 PG：config.json 已给出 database
+	// （dsn、远程 host、密码或非便携默认端口）或 ARTEX_PG_DSN 存在，说明用户
+	// 自己管数据库——再下 300MB 便携 PG 既浪费时间，也会在下载源不可达时把
+	// 本来能正常启动的服务搞挂（函数注释一直承诺这个 no-op 分支，此前从未实现）。
+	if os.Getenv("ARTEX_PG_DSN") != "" {
+		return
+	}
+	if b, err := os.ReadFile(cfgPath); err == nil {
+		var m map[string]any
+		if json.Unmarshal(b, &m) == nil {
+			if db, ok := m["database"].(map[string]any); ok && mcExternalDBConfigured(db) {
+				log.Printf("[PG] 检测到外部数据库配置（%s），跳过便携 PostgreSQL 引导", mcDBHint(db))
+				return
+			}
+		}
+	}
 	exeDir, err := filepath.Abs(filepath.Dir(os.Args[0]))
 	if err != nil {
 		return
@@ -142,13 +158,49 @@ func bootstrapWindowsPG(cfgPath string) {
 	mcEnsureBrowser(exeDir)
 }
 
+// mcExternalDBConfigured 判断 config.json 的 database 段是否指向「用户自管」的
+// 数据库：dsn 非空、host 非本机回环、带密码、或端口不是便携 PG 默认的 5433，
+// 任一命中即视为外部数据库。install.bat 生成的缺省配置（127.0.0.1:5433 无密码）
+// 不会命中，仍走便携 PG 引导。
+func mcExternalDBConfigured(db map[string]any) bool {
+	if s, ok := db["dsn"].(string); ok && strings.TrimSpace(s) != "" {
+		return true
+	}
+	if host, ok := db["host"].(string); ok && host != "" &&
+		host != "127.0.0.1" && host != "localhost" && host != "::1" {
+		return true
+	}
+	if s, ok := db["password"].(string); ok && s != "" {
+		return true
+	}
+	if v, ok := db["port"].(float64); ok && v > 0 && int(v) != 5433 {
+		return true
+	}
+	return false
+}
+
+// mcDBHint 生成数据库配置的一句话提示（用于跳过引导时的日志）。
+func mcDBHint(db map[string]any) string {
+	if s, ok := db["dsn"].(string); ok && strings.TrimSpace(s) != "" {
+		return "dsn"
+	}
+	host, _ := db["host"].(string)
+	port, _ := db["port"].(float64)
+	if port <= 0 {
+		port = 5432
+	}
+	return fmt.Sprintf("%s:%d", host, int(port))
+}
+
 // mcEnsurePortablePG downloads and extracts the portable PostgreSQL into
 // <exeDir>/pgsql. Returns true when pg_ctl.exe is present afterwards.
 func mcEnsurePortablePG(exeDir, pgDir string) bool {
 	pgCtl := filepath.Join(pgDir, "bin", "pg_ctl.exe")
 	zips := []string{
-		"https://sbp.enterprisedb.com/getfile.jsp?fileid=1258390",
+		// 主源：EDB 官方 binaries 直链（sbp.enterprisedb.com 的 getfile 链接
+		// 2026-12 起持续 404，只留作最后兜底）。
 		"https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip",
+		"https://sbp.enterprisedb.com/getfile.jsp?fileid=1258390",
 	}
 	zipPath := filepath.Join(exeDir, "pgsql-portable.zip")
 	okFile := false
