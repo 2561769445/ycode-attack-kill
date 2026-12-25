@@ -12,7 +12,11 @@
 
 </div>
 
-> **📌 快速开始**：下载 Release zip → **Windows 双击 `install.bat`** · **Linux `sudo bash setup.sh`**（均可从本仓库 Releases / 发行包获取）
+> **📌 快速开始（一条命令）**：
+> - **Linux / macOS (root)**：`curl -fsSL https://raw.githubusercontent.com/2561769445/ycode-attack-kill/main/install.sh | bash`
+> - **Windows (管理员 PowerShell)**：`irm https://raw.githubusercontent.com/2561769445/ycode-attack-kill/main/install.ps1 | iex`
+>
+> 也可从 [Releases](https://github.com/2561769445/ycode-attack-kill/releases) 下载 zip：Windows 解压双击 `install.bat` · Linux 解压 `sudo bash setup.sh`
 
 
 
