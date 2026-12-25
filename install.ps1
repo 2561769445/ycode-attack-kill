@@ -34,9 +34,9 @@ Set-Location $Dest
 
 # ---- 下载（多镜像自动切换）----
 $mirrors = @(
-    "https://github.com/$Repo/releases/download/$Version/$Zip",
     "https://gh-proxy.com/https://github.com/$Repo/releases/download/$Version/$Zip",
-    "https://ghfast.top/https://github.com/$Repo/releases/download/$Version/$Zip"
+    "https://ghproxy.net/https://github.com/$Repo/releases/download/$Version/$Zip",
+    "https://github.com/$Repo/releases/download/$Version/$Zip"
 )
 
 if (-not (Test-Path $Zip)) {

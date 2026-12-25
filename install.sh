@@ -27,10 +27,9 @@ echo "============================================"
 
 # ---- 智能下载（Release 资产，国内镜像自动切换）----
 ASSET_SOURCES=(
-    "https://github.com/${REPO}/releases/download/${VERSION}"
     "https://gh-proxy.com/https://github.com/${REPO}/releases/download/${VERSION}"
-    "https://ghfast.top/https://github.com/${REPO}/releases/download/${VERSION}"
-    "https://gh.llkk.cc/https://github.com/${REPO}/releases/download/${VERSION}"
+    "https://ghproxy.net/https://github.com/${REPO}/releases/download/${VERSION}"
+    "https://github.com/${REPO}/releases/download/${VERSION}"
 )
 smart_fetch() {
     local filepath="$1" remote="$2"

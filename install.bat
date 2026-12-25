@@ -84,31 +84,41 @@ if exist "%PG_DATA%\PG_VERSION" (
 
 if not exist "%PG_DIR%\bin\initdb.exe" (
 
-    echo   [*] 下载 PostgreSQL 16 便携版（约 300MB，一次性）...
+    echo   [*] 下载 PostgreSQL 16 便携版（约 300MB，支持断点续传，最多 4 轮）...
 
     if not exist "%PG_DIR%" mkdir "%PG_DIR%"
 
-    :: 尝试多个镜像源
+    set "PGZIP=%TEMP%\pg16.zip"
 
-    curl -L -o "%TEMP%\pg16.zip" "https://sbp.enterprisedb.com/getfile.jsp?fileid=1258390" 2>nul
+    set "PGURL=https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip"
 
-    if not exist "%TEMP%\pg16.zip" (
+    set /a PGTRY=1
 
-        echo   [!] 下载失败，尝试备用源...
+:pg_dl
 
-        curl -L -o "%TEMP%\pg16.zip" "https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip" 2>nul
+    echo   [下载] 第 %PGTRY%/4 轮（-C - 断点续传）...
 
-    )
+    curl -fL -C - --retry 2 --max-time 1800 -o "%PGZIP%" "%PGURL%" 2>nul
 
-    if not exist "%TEMP%\pg16.zip" (
+    set "PGOK="
 
-        echo   [✗] PostgreSQL 下载失败。请手动下载后解压到 %PG_DIR%
+    for %%F in ("%PGZIP%") do if %%~zF GTR 100000000 set "PGOK=1"
 
-        echo       https://www.enterprisedb.com/download-postgresql-binaries
+    if defined PGOK goto pg_dl_done
 
-        pause & exit /b 1
+    set /a PGTRY+=1
 
-    )
+    if %PGTRY% LEQ 4 goto pg_dl
+
+    echo   [✗] PostgreSQL 下载失败。请手动下载后解压到 %PG_DIR%
+
+    echo       https://www.enterprisedb.com/download-postgresql-binaries
+
+    pause & exit /b 1
+
+:pg_dl_done
+
+    echo   [OK] 下载完成
 
     echo   [*] 解压...
 

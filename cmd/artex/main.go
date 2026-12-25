@@ -266,44 +266,98 @@ func mcEnsureBrowser(exeDir string) {
 
 // mcDownloadFile streams url to dest, printing coarse progress. Returns true on
 // success (non-empty file).
+// mcDownloadFile 下载 url 到 dest。支持断点续传：中途被掐断后保留已下载字节，
+// 重试时带 Range 从断点继续（实测 EDB 300MB 便携包国内直连偶尔中途断流，
+// 无续传时每次都前功尽弃——这是"装到一半失败"的主因）。最多 4 轮尝试，
+// 全部失败时保留 .part 文件与进度提示，调用方引导手动放置。
 func mcDownloadFile(url, dest string, timeout time.Duration) bool {
+	const attempts = 4
 	client := &http.Client{Timeout: timeout}
-	resp, err := client.Get(url)
-	if err != nil {
-		fmt.Println("  下载错误:", err)
-		return false
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		fmt.Println("  HTTP", resp.StatusCode)
-		return false
-	}
-	f, err := os.Create(dest)
-	if err != nil {
-		return false
-	}
-	var buf = make([]byte, 512*1024)
 	var total int64
-	nextMB := int64(20)
-	for {
-		n, rerr := resp.Body.Read(buf)
-		if n > 0 {
-			if _, werr := f.Write(buf[:n]); werr != nil {
-				f.Close()
-				return false
+	partFile := dest + ".part"
+	for attempt := 1; attempt <= attempts; attempt++ {
+		if attempt > 1 {
+			fmt.Printf("  断线，第 %d/%d 次续传（已完成 %.0fMB）...\n", attempt-1, attempts-1, float64(total)/(1024*1024))
+			time.Sleep(2 * time.Second)
+		}
+		req, err := http.NewRequest("GET", url, nil)
+		if err != nil {
+			return false
+		}
+		if total > 0 {
+			req.Header.Set("Range", fmt.Sprintf("bytes=%d-", total))
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			fmt.Println("  下载错误:", err)
+			continue
+		}
+		if resp.StatusCode == 200 {
+			total = 0 // 服务端不支持 Range，全量重下
+		} else if resp.StatusCode != 206 {
+			resp.Body.Close()
+			if resp.StatusCode == 416 && total > 0 {
+				return true // 断点已到文件末尾：上次其实已下完
 			}
-			total += int64(n)
-			if total >= nextMB*1024*1024 {
-				fmt.Printf("  已下载 %.0fMB...\n", float64(total)/(1024*1024))
-				nextMB += 20
+			fmt.Println("  HTTP", resp.StatusCode)
+			continue
+		}
+		flag := os.O_CREATE | os.O_WRONLY
+		if resp.StatusCode == 206 && total > 0 {
+			flag |= os.O_APPEND
+		} else {
+			total = 0
+		}
+		f, err := os.OpenFile(partFile, flag, 0o644)
+		if err != nil {
+			resp.Body.Close()
+			return false
+		}
+		var buf = make([]byte, 512*1024)
+		nextMB := (total/(1024*1024)/20 + 1) * 20
+		cut := false
+		for {
+			n, rerr := resp.Body.Read(buf)
+			if n > 0 {
+				if _, werr := f.Write(buf[:n]); werr != nil {
+					f.Close()
+					resp.Body.Close()
+					return false
+				}
+				total += int64(n)
+				if total >= nextMB*1024*1024 {
+					fmt.Printf("  已下载 %.0fMB...\n", float64(total)/(1024*1024))
+					nextMB += 20
+				}
+			}
+			if rerr != nil {
+				cut = rerr != io.EOF
+				break
 			}
 		}
-		if rerr != nil {
-			break
+		f.Close()
+		resp.Body.Close()
+		if !cut {
+			if err := os.Rename(partFile, dest); err != nil {
+				// 同目录 Rename 失败（跨卷等极端场景）时退化为拷贝
+				src, rerr := os.Open(partFile)
+				if rerr != nil {
+					return false
+				}
+				dst, derr := os.Create(dest)
+				if derr != nil {
+					src.Close()
+					return false
+				}
+				_, _ = io.Copy(dst, src)
+				src.Close()
+				dst.Close()
+			}
+			return total > 1024*1024
 		}
 	}
-	f.Close()
-	return total > 1024*1024
+	fmt.Println("  多次续传后仍未完成，已保留断点文件", partFile)
+	return false
 }
 
 // mcExtractZIP extracts zipPath into destDir. When stripFirst is non-empty,
